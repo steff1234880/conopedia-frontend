@@ -29,7 +29,11 @@ import {
   loadAssessmentQuestions,
   evaluateQuestionResponse,
   buildAndSaveAssessmentResult,
+  submitAssessmentResults,
+  saveResultIdForAssessment,
+  normalizeBackendResultToAppFormat,
 } from '../services/assessmentService';
+import { demoAuthService } from '../services/authService';
 
 const ANSWERS_STORAGE_KEY = 'canopedia_ngn_exam_answers';
 const FLAGS_STORAGE_KEY = 'canopedia_ngn_exam_flags';
@@ -66,6 +70,8 @@ export default function AssessmentQuestionsPage({
   const [secondsRemaining, setSecondsRemaining] = useState(2100);
   const [submitted, setSubmitted] = useState(false);
   const [showEndExamModal, setShowEndExamModal] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [showQuestionDrawer, setShowQuestionDrawer] = useState(false);
   const [clientRecordModalOpen, setClientRecordModalOpen] = useState(false);
 
@@ -132,18 +138,58 @@ export default function AssessmentQuestionsPage({
     return () => clearInterval(timer);
   }, [submitted, isLoading]);
 
-  const handleFinishExam = () => {
-    setShowEndExamModal(false);
+  const handleFinishExam = async () => {
+    setSubmitError('');
     const elapsedSeconds = Math.max(1, INITIAL_DURATION_SECONDS - secondsRemaining);
-    const savedResult = buildAndSaveAssessmentResult({
-      questions,
-      answers,
-      flagged,
-      elapsedSeconds,
-      assessmentTitle: assessmentContext?.title || assessmentTitle || 'RECOGNITION PRACTICE',
-      returnRoute: assessmentContext?.returnRoute || 'courses',
-    });
 
+    let finalResult = null;
+
+    if (assessmentContext?.assessmentId) {
+      setIsSubmitting(true);
+      try {
+        const currentUser = demoAuthService.getCurrentUser();
+        const apiAnswers = questions.map((q) => ({
+          question_id: q.id,
+          student_answer: answers[q.id] ?? null,
+        }));
+        const res = await submitAssessmentResults(assessmentContext.assessmentId, {
+          student_name: currentUser?.name || 'Ananya',
+          total_time_taken: elapsedSeconds,
+          answers: apiAnswers,
+        });
+        const apiData = res?.data;
+        if (apiData?.result_id) {
+          saveResultIdForAssessment(assessmentContext.assessmentId, apiData.result_id);
+        }
+        finalResult = normalizeBackendResultToAppFormat(apiData, questions);
+        if (finalResult) {
+          try {
+            localStorage.setItem('canopedia_latest_assessment_result', JSON.stringify(finalResult));
+          } catch {
+            // ignore storage errors
+          }
+        }
+      } catch (err) {
+        setIsSubmitting(false);
+        setSubmitError(err?.message || 'Failed to submit assessment. Your answers are preserved.');
+        return;
+      } finally {
+        setIsSubmitting(false);
+      }
+    }
+
+    if (!finalResult) {
+      finalResult = buildAndSaveAssessmentResult({
+        questions,
+        answers,
+        flagged,
+        elapsedSeconds,
+        assessmentTitle: assessmentContext?.title || assessmentTitle || 'RECOGNITION PRACTICE',
+        returnRoute: assessmentContext?.returnRoute || 'courses',
+      });
+    }
+
+    setShowEndExamModal(false);
     try {
       sessionStorage.removeItem(ANSWERS_STORAGE_KEY);
       sessionStorage.removeItem(FLAGS_STORAGE_KEY);
@@ -152,7 +198,7 @@ export default function AssessmentQuestionsPage({
     }
 
     if (onSubmitAssessment) {
-      onSubmitAssessment(savedResult);
+      onSubmitAssessment(finalResult);
     } else {
       setSubmitted(true);
       window.scrollTo(0, 0);
@@ -246,6 +292,21 @@ export default function AssessmentQuestionsPage({
       sessionStorage.removeItem(FLAGS_STORAGE_KEY);
     } catch {
       // ignore
+    }
+
+    if (assessmentContext?.assessmentId) {
+      const currentUser = demoAuthService.getCurrentUser();
+      const apiAnswers = questions.map((q) => ({
+        question_id: q.id,
+        student_answer: answers[q.id] ?? null,
+      }));
+      submitAssessmentResults(assessmentContext.assessmentId, {
+        student_name: currentUser?.name || 'Ananya',
+        total_time_taken: elapsedSeconds,
+        answers: apiAnswers,
+      }).catch(() => {
+        // Keep local result intact if backend validation differs
+      });
     }
     setCurrentIndex(0);
     setSecondsRemaining(2100);
@@ -1228,6 +1289,67 @@ export default function AssessmentQuestionsPage({
     );
   };
 
+  // 7. SINGLE CHOICE MCQ (Live Backend API format)
+  const renderSingleChoiceQuestion = (q) => {
+    const selectedId = currentAnswer;
+
+    return (
+      <div className="rounded-3xl bg-white border border-[#e6eef8] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-5 sm:p-8 text-left space-y-5">
+        <div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#eef5ff] text-[#0066e6] text-[10.5px] font-extrabold uppercase tracking-wider mb-3">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>{q.typeBadge || 'SINGLE CHOICE MCQ'}</span>
+          </span>
+
+          <h1 className="text-[18px] sm:text-[21px] font-extrabold text-[#0f172a] tracking-tight leading-snug">
+            {q.prompt}
+          </h1>
+        </div>
+
+        <div className="rounded-xl bg-[#f4f9ff] border border-[#e0eeff] px-4 py-3 flex items-center gap-2.5">
+          <span className="w-2 h-2 rounded-full bg-[#0066ff] shrink-0" />
+          <p className="text-xs text-[#475569] font-medium">
+            Select the single best answer.
+          </p>
+        </div>
+
+        <div role="radiogroup" aria-label="Single choice options" className="space-y-2.5">
+          {(q.options || []).map((opt) => {
+            const optId = opt.id ?? opt.key;
+            const isSelected = String(selectedId) === String(optId);
+            return (
+              <button
+                key={optId}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => updateCurrentAnswer(optId)}
+                className={`w-full text-left rounded-2xl p-4 border transition-all flex items-start gap-3.5 cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#f0f7ff] border-[#0066ff] ring-1 ring-[#0066ff]/30'
+                    : 'bg-white border-[#e6eef8] hover:border-[#cbd5e1] hover:bg-[#f8fafc]'
+                }`}
+              >
+                <span
+                  className={`w-5.5 h-5.5 mt-0.5 rounded-full flex items-center justify-center shrink-0 transition ${
+                    isSelected
+                      ? 'bg-[#0066ff] border border-[#0066ff] text-white'
+                      : 'bg-white border border-[#cbd5e1]'
+                  }`}
+                >
+                  {isSelected && <span className="w-2 h-2 rounded-full bg-white" />}
+                </span>
+                <span className="text-xs sm:text-[13.5px] font-medium text-[#1e293b] leading-relaxed">
+                  {opt.text}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
   // ================= SUBMITTED RESULTS SUMMARY =================
   if (submitted) {
     const evaluations = questions.map((q) => ({
@@ -1497,6 +1619,8 @@ export default function AssessmentQuestionsPage({
                 renderIncidentReportQuestion(currentQuestion)}
               {currentQuestion.type === 'multiple-response' &&
                 renderMultipleResponseQuestion(currentQuestion)}
+              {currentQuestion.type === 'single-choice' &&
+                renderSingleChoiceQuestion(currentQuestion)}
             </section>
           </div>
         )}
@@ -1609,20 +1733,31 @@ export default function AssessmentQuestionsPage({
               questions. Submitting now will score your attempt and display clinical explanations.
             </p>
 
+            {submitError && (
+              <div className="rounded-xl bg-[#fef2f2] border border-[#fecaca] p-3 text-xs text-[#b91c1c]">
+                {submitError}
+              </div>
+            )}
+
             <div className="pt-2 flex items-center justify-end gap-2.5">
               <button
                 type="button"
-                onClick={() => setShowEndExamModal(false)}
-                className="px-4 py-2 rounded-full border border-[#e2e8f0] text-xs font-semibold text-[#475569] hover:bg-[#f8fafc] cursor-pointer"
+                disabled={isSubmitting}
+                onClick={() => {
+                  setSubmitError('');
+                  setShowEndExamModal(false);
+                }}
+                className="px-4 py-2 rounded-full border border-[#e2e8f0] text-xs font-semibold text-[#475569] hover:bg-[#f8fafc] cursor-pointer disabled:opacity-50"
               >
                 Continue exam
               </button>
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={handleFinishExam}
-                className="px-5 py-2 rounded-full bg-[#0066e6] hover:bg-[#0058c9] text-white text-xs font-semibold cursor-pointer shadow-xs"
+                className="px-5 py-2 rounded-full bg-[#0066e6] hover:bg-[#0058c9] text-white text-xs font-semibold cursor-pointer shadow-xs disabled:opacity-60"
               >
-                Submit & view results
+                {isSubmitting ? 'Submitting...' : 'Submit & view results'}
               </button>
             </div>
           </div>

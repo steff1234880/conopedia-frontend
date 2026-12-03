@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Bell,
   Menu,
@@ -25,6 +25,8 @@ import { MobileTopHeader, MobileBottomNav } from './MobileNavigation';
 import {
   getLatestAssessmentResult,
   evaluateQuestionResponse,
+  fetchAssessmentResults,
+  normalizeBackendResultToAppFormat,
 } from '../services/assessmentService';
 
 const CHANCE_BANDS = ['Low', 'Borderline', 'High', 'Very High'];
@@ -40,6 +42,7 @@ const TYPE_TITLE_MAP = {
 
 export default function AssessmentReviewDashboardPage({
   resultData,
+  resultId,
   onOpenDetailedReview,
   onReturnToAssessments,
   onNavigateHome,
@@ -64,7 +67,28 @@ export default function AssessmentReviewDashboardPage({
 
   const navLinks = ['Home', 'Learn', 'Practice', 'Live Classes', 'Study Schedule'];
 
-  const activeResult = resultData || getLatestAssessmentResult();
+  const [fetchedResult, setFetchedResult] = useState(null);
+  const baseResult = resultData || getLatestAssessmentResult();
+  const effectiveResultId = resultId || baseResult?.resultId;
+
+  useEffect(() => {
+    if (!effectiveResultId) return;
+    let mounted = true;
+    fetchAssessmentResults(effectiveResultId)
+      .then((apiData) => {
+        if (!mounted || !apiData) return;
+        const normalized = normalizeBackendResultToAppFormat(apiData, baseResult?.questions || []);
+        if (normalized) setFetchedResult(normalized);
+      })
+      .catch(() => {
+        // Keep baseResult on transient network error
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [effectiveResultId]);
+
+  const activeResult = fetchedResult || baseResult;
 
   const questions = useMemo(() => activeResult?.questions || [], [activeResult]);
   const answers = useMemo(() => activeResult?.answers || {}, [activeResult]);
@@ -710,6 +734,7 @@ export default function AssessmentReviewDashboardPage({
                     if (link === 'Learn' && onNavigateCourses) onNavigateCourses();
                     if (link === 'Practice' && onNavigatePractice) onNavigatePractice();
                     if (link === 'Live Classes' && onNavigateLiveClasses) onNavigateLiveClasses();
+                    if (link === 'Study Schedule') window.location.hash = '/study-schedule';
                   }}
                   className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all cursor-pointer ${
                     isActive

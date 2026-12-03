@@ -199,6 +199,7 @@ export default function LiveClassesPage({
                     if (link === 'Learn') onNavigateCourses();
                     if (link === 'Practice' && onNavigatePractice) onNavigatePractice();
                     if (link === 'Live Classes') setActiveTab('Live Classes');
+                    if (link === 'Study Schedule') window.location.hash = '/study-schedule';
                   }}
                   className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all cursor-pointer ${
                     isActive

@@ -31,6 +31,7 @@ export default function CoursesPage({
   onNavigatePractice,
   onNavigateLiveClasses,
   onNavigateProfile,
+  onBackToLearn,
   onStartAssessment,
   onLogout,
 }) {
@@ -157,6 +158,7 @@ export default function CoursesPage({
                     if (link === 'Home') onNavigateHome();
                     if (link === 'Practice' && onNavigatePractice) onNavigatePractice();
                     if (link === 'Live Classes' && onNavigateLiveClasses) onNavigateLiveClasses();
+                    if (link === 'Study Schedule') window.location.hash = '/study-schedule';
                   }}
                   className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all cursor-pointer ${
                     isActive
@@ -281,6 +283,17 @@ export default function CoursesPage({
             >
               <Home className="w-3.5 h-3.5" />
               <span>Home</span>
+            </button>
+            <span>/</span>
+            <button
+              type="button"
+              onClick={() => {
+                if (onBackToLearn) onBackToLearn();
+                else window.location.hash = '/courses';
+              }}
+              className="hover:text-[#006ee6] transition cursor-pointer font-medium"
+            >
+              Back to Learn
             </button>
             <span>/</span>
             <span className="font-semibold text-[#0f172a]">Courses & Modules</span>

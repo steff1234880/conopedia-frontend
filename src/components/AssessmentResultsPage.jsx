@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Bell,
   Menu,
@@ -23,6 +23,8 @@ import {
   getLatestAssessmentResult,
   getQuestionReviewDetails,
   evaluateQuestionResponse,
+  fetchAssessmentResults,
+  normalizeBackendResultToAppFormat,
 } from '../services/assessmentService';
 
 /**
@@ -47,6 +49,7 @@ import {
  */
 export default function AssessmentResultsPage({
   resultData,
+  resultId,
   onReviewAnswers,
   onViewResults,
   onPracticeWeakAreas,
@@ -64,7 +67,28 @@ export default function AssessmentResultsPage({
 
   const navLinks = ['Home', 'Learn', 'Practice', 'Live Classes', 'Study Schedule'];
 
-  const activeResult = resultData || getLatestAssessmentResult();
+  const [fetchedResult, setFetchedResult] = useState(null);
+  const baseResult = resultData || getLatestAssessmentResult();
+  const effectiveResultId = resultId || baseResult?.resultId;
+
+  useEffect(() => {
+    if (!effectiveResultId) return;
+    let mounted = true;
+    fetchAssessmentResults(effectiveResultId)
+      .then((apiData) => {
+        if (!mounted || !apiData) return;
+        const normalized = normalizeBackendResultToAppFormat(apiData, baseResult?.questions || []);
+        if (normalized) setFetchedResult(normalized);
+      })
+      .catch(() => {
+        // Keep baseResult on transient network error
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [effectiveResultId]);
+
+  const activeResult = fetchedResult || baseResult;
 
   // Safe dynamic values derived strictly from the submitted result object
   const totalQuestions = activeResult?.totalQuestions ?? 0;
@@ -137,6 +161,7 @@ export default function AssessmentResultsPage({
                     if (link === 'Learn' && onNavigateCourses) onNavigateCourses();
                     if (link === 'Practice' && onNavigatePractice) onNavigatePractice();
                     if (link === 'Live Classes' && onNavigateLiveClasses) onNavigateLiveClasses();
+                    if (link === 'Study Schedule') window.location.hash = '/study-schedule';
                   }}
                   className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all cursor-pointer ${
                     isActive

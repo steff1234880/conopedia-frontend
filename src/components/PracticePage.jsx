@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Bell, 
   Menu, 
@@ -22,6 +22,14 @@ import {
 import canopediaWordmark from '../assets/canopedia-wordmark.png';
 import userAvatar from '../assets/user-avatar.png';
 import { MobileTopHeader, MobileBottomNav } from './MobileNavigation';
+import {
+  fetchDepartments,
+  fetchAssessments,
+  fetchAssessmentById,
+  fetchAssessmentResults,
+  getStoredResultIdForAssessment,
+  normalizeBackendResultToAppFormat,
+} from '../services/assessmentService';
 
 export default function PracticePage({ 
   onNavigateHome, 
@@ -41,6 +49,122 @@ export default function PracticePage({
 
   // Active quiz/test runner state modal
   const [activeTestSession, setActiveTestSession] = useState(null);
+
+  // Live API State: Departments, Topics, Assessments, Previous Results
+  const [departments, setDepartments] = useState([]);
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState(null);
+  const [selectedTopicId, setSelectedTopicId] = useState(null);
+  const [deptLoading, setDeptLoading] = useState(true);
+  const [deptError, setDeptError] = useState('');
+
+  const [apiAssessments, setApiAssessments] = useState([]);
+  const [assessmentsLoading, setAssessmentsLoading] = useState(false);
+  const [assessmentsError, setAssessmentsError] = useState('');
+  const [prevResultNotice, setPrevResultNotice] = useState('');
+  const [startingAssessmentId, setStartingAssessmentId] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    setDeptLoading(true);
+    setDeptError('');
+    fetchDepartments()
+      .then((list) => {
+        if (!mounted) return;
+        setDepartments(list);
+        if (list.length > 0) {
+          setSelectedDepartmentId(list[0].id);
+          const firstTopic = Array.isArray(list[0].topics) && list[0].topics[0];
+          if (firstTopic) {
+            setSelectedTopicId(firstTopic.id);
+          }
+        }
+      })
+      .catch((err) => {
+        if (!mounted) return;
+        setDeptError(err?.message || 'Unable to load departments.');
+      })
+      .finally(() => {
+        if (mounted) setDeptLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedDepartmentId || !selectedTopicId) return;
+    let mounted = true;
+    setAssessmentsLoading(true);
+    setAssessmentsError('');
+    fetchAssessments({ departmentId: selectedDepartmentId, topicId: selectedTopicId })
+      .then((list) => {
+        if (!mounted) return;
+        setApiAssessments(list);
+      })
+      .catch((err) => {
+        if (!mounted) return;
+        setAssessmentsError(err?.message || 'Unable to load assessments.');
+        setApiAssessments([]);
+      })
+      .finally(() => {
+        if (mounted) setAssessmentsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [selectedDepartmentId, selectedTopicId]);
+
+  const activeDepartment = departments.find((d) => d.id === selectedDepartmentId) || null;
+  const activeTopics = activeDepartment?.topics || [];
+
+  const handleStartApiAssessment = async (item) => {
+    setAssessmentsError('');
+    setStartingAssessmentId(item.id);
+    try {
+      const detail = await fetchAssessmentById(item.id);
+      if (onStartAssessment) {
+        onStartAssessment({
+          assessmentId: item.id,
+          title: detail?.title || item.title,
+          questions: detail?.questions || null,
+          returnRoute: 'practice',
+        });
+      }
+    } catch (err) {
+      setAssessmentsError(err?.message || 'Failed to load assessment details.');
+    } finally {
+      setStartingAssessmentId(null);
+    }
+  };
+
+  const handleCheckPreviousResult = async (assessment) => {
+    setPrevResultNotice('');
+    const resultId = getStoredResultIdForAssessment(assessment.id);
+    if (!resultId) {
+      setPrevResultNotice(`No previous result found for "${assessment.title}" yet.`);
+      return;
+    }
+    try {
+      const existing = await fetchAssessmentResults(resultId);
+      if (!existing) {
+        setPrevResultNotice(`No previous result found for "${assessment.title}" yet.`);
+        return;
+      }
+      const normalized = normalizeBackendResultToAppFormat(existing);
+      if (normalized) {
+        try {
+          localStorage.setItem('canopedia_latest_assessment_result', JSON.stringify(normalized));
+        } catch {
+          // ignore storage errors
+        }
+      }
+      if (onViewResults) {
+        onViewResults(normalized);
+      }
+    } catch (err) {
+      setPrevResultNotice(err?.message || 'Failed to fetch previous result.');
+    }
+  };
 
   const navLinks = ['Home', 'Learn', 'Practice', 'Live Classes', 'Study Schedule'];
 
@@ -129,6 +253,7 @@ export default function PracticePage({
                     if (link === 'Learn' && onNavigateCourses) onNavigateCourses();
                     if (link === 'Practice') setActiveTab('Practice');
                     if (link === 'Live Classes' && onNavigateLiveClasses) onNavigateLiveClasses();
+                    if (link === 'Study Schedule') window.location.hash = '/study-schedule';
                   }}
                   className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all cursor-pointer ${
                     isActive
@@ -246,6 +371,150 @@ export default function PracticePage({
           
           {/* ================= LEFT COLUMN (Col span 8) ================= */}
           <div className="lg:col-span-8 space-y-7">
+
+            {/* Live Departments, Topics & Assessments from API */}
+            <div className="space-y-3.5 text-left">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm sm:text-[15px] font-bold text-[#0f172a]">
+                    Clinical Departments & Topics
+                  </h3>
+                  <span className="px-2 py-0.2 rounded-full bg-[#eef6ff] text-[#006ee6] text-[10px] font-bold">
+                    Live API
+                  </span>
+                </div>
+              </div>
+
+              {deptLoading ? (
+                <div className="rounded-2xl bg-white border border-[#edf2f7] p-5 text-xs text-[#64748b]">
+                  Loading departments and topics...
+                </div>
+              ) : deptError ? (
+                <div className="rounded-2xl bg-[#fef2f2] border border-[#fecaca] p-4 text-xs text-[#b91c1c]">
+                  {deptError}
+                </div>
+              ) : departments.length === 0 ? (
+                <div className="rounded-2xl bg-white border border-[#edf2f7] p-5 text-xs text-[#64748b]">
+                  No departments available.
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-white border border-[#edf2f7] p-4 sm:p-5 space-y-4 shadow-xs">
+                  {/* Department Pills */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {departments.map((dept) => {
+                      const isSel = dept.id === selectedDepartmentId;
+                      return (
+                        <button
+                          key={dept.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedDepartmentId(dept.id);
+                            const firstT = Array.isArray(dept.topics) && dept.topics[0];
+                            setSelectedTopicId(firstT ? firstT.id : null);
+                            setPrevResultNotice('');
+                          }}
+                          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                            isSel
+                              ? 'bg-[#006ee6] text-white shadow-xs'
+                              : 'bg-[#f8fafc] border border-[#e2e8f0] text-[#475569] hover:bg-[#f1f5f9]'
+                          }`}
+                        >
+                          {dept.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Topic Pills */}
+                  {activeTopics.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#f1f5f9]">
+                      <span className="text-[11px] font-semibold text-[#64748b] mr-1">Topic:</span>
+                      {activeTopics.map((topic) => {
+                        const isTopicSel = topic.id === selectedTopicId;
+                        return (
+                          <button
+                            key={topic.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedTopicId(topic.id);
+                              setPrevResultNotice('');
+                            }}
+                            className={`px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                              isTopicSel
+                                ? 'bg-[#e8f2ff] text-[#0058db] border border-[#bfd9ff]'
+                                : 'bg-white border border-[#e2e8f0] text-[#64748b] hover:bg-[#f8fafc]'
+                            }`}
+                          >
+                            {topic.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Assessments List */}
+                  {prevResultNotice && (
+                    <div className="rounded-xl bg-[#fffbeb] border border-[#fde68a] px-3.5 py-2 text-xs text-[#92400e]">
+                      {prevResultNotice}
+                    </div>
+                  )}
+
+                  {assessmentsLoading ? (
+                    <div className="py-4 text-xs text-[#64748b]">Loading assessments...</div>
+                  ) : assessmentsError ? (
+                    <div className="rounded-xl bg-[#fef2f2] border border-[#fecaca] p-3 text-xs text-[#b91c1c]">
+                      {assessmentsError}
+                    </div>
+                  ) : apiAssessments.length === 0 ? (
+                    <div className="py-4 text-xs text-[#64748b]">
+                      No assessments found for this topic.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                      {apiAssessments.map((item) => (
+                        <div
+                          key={item.id}
+                          className="rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] p-4 flex flex-col justify-between gap-3"
+                        >
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="px-2 py-0.5 rounded-full bg-[#eef6ff] text-[#006ee6] text-[10px] font-bold">
+                                {item.topic?.name || 'Assessment'}
+                              </span>
+                              <span className="text-[11px] font-semibold text-[#64748b]">
+                                {item.total_questions} Qs
+                              </span>
+                            </div>
+                            <h4 className="text-sm font-bold text-[#0f172a]">{item.title}</h4>
+                            <p className="text-xs text-[#64748b] line-clamp-2">
+                              {item.description}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              disabled={startingAssessmentId === item.id}
+                              onClick={() => handleStartApiAssessment(item)}
+                              className="flex-1 py-2 px-3 rounded-full bg-[#006ee6] hover:bg-[#0058c9] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer transition"
+                            >
+                              {startingAssessmentId === item.id ? 'Loading...' : 'Start assessment'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCheckPreviousResult(item)}
+                              className="py-2 px-3 rounded-full bg-white border border-[#cbd5e1] hover:bg-[#f1f5f9] text-[#334155] text-xs font-semibold cursor-pointer transition"
+                            >
+                              Results
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             
             {/* Self Assessment Section */}
             <div className="space-y-3.5 text-left">

@@ -28,6 +28,8 @@ import {
   fetchLatestResultFromApiOrStorage,
   evaluateQuestionResponse,
   getDetailedItemAnalysis,
+  fetchAssessmentResults,
+  normalizeBackendResultToAppFormat,
 } from '../services/assessmentService';
 
 /**
@@ -57,6 +59,7 @@ import {
  */
 export default function DedicatedReviewAnswersPage({
   resultData,
+  resultId,
   initialQuestionIndex = 0,
   onBackToResults,
   onNavigateHome,
@@ -74,6 +77,30 @@ export default function DedicatedReviewAnswersPage({
   const [isCheckingApi, setIsCheckingApi] = useState(false);
 
   useEffect(() => {
+    const effectiveResultId = resultId || resultData?.resultId || getLatestAssessmentResult()?.resultId;
+    if (effectiveResultId) {
+      let active = true;
+      setIsCheckingApi(true);
+      fetchAssessmentResults(effectiveResultId)
+        .then((apiData) => {
+          if (!active) return;
+          if (apiData) {
+            const normalized = normalizeBackendResultToAppFormat(
+              apiData,
+              resultData?.questions || getLatestAssessmentResult()?.questions || []
+            );
+            if (normalized) setResolvedResult(normalized);
+          }
+          setIsCheckingApi(false);
+        })
+        .catch(() => {
+          if (active) setIsCheckingApi(false);
+        });
+      return () => {
+        active = false;
+      };
+    }
+
     if (resultData && Array.isArray(resultData.questions) && resultData.questions.length > 0) {
       setResolvedResult(resultData);
       return;
@@ -94,7 +121,7 @@ export default function DedicatedReviewAnswersPage({
     return () => {
       active = false;
     };
-  }, [resultData]);
+  }, [resultData, resultId]);
 
   const activeResult = resolvedResult;
   const questions = useMemo(() => activeResult?.questions || [], [activeResult]);
@@ -808,6 +835,7 @@ export default function DedicatedReviewAnswersPage({
                       if (link === 'Learn' && onNavigateCourses) onNavigateCourses();
                       if (link === 'Practice' && onNavigatePractice) onNavigatePractice();
                       if (link === 'Live Classes' && onNavigateLiveClasses) onNavigateLiveClasses();
+                      if (link === 'Study Schedule') window.location.hash = '/study-schedule';
                     }}
                     className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all cursor-pointer ${
                       isActive

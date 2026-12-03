@@ -5,11 +5,18 @@ import SignUpProgramSelection from './components/SignUpProgramSelection';
 import RegistrationCompletePage from './components/RegistrationCompletePage';
 import LoginPage from './components/LoginPage';
 import ForgotPasswordPage from './components/ForgotPasswordPage';
+import ResetPasswordPage from './components/ResetPasswordPage';
+import OtpVerificationPage from './components/OtpVerificationPage';
+import PasswordResetSuccessPage from './components/PasswordResetSuccessPage';
 import StudentDashboard from './components/StudentDashboard';
+import StudentLearnPage from './components/StudentLearnPage';
 import CoursesPage from './components/CoursesPage';
 import LiveClassesPage from './components/LiveClassesPage';
 import PracticePage from './components/PracticePage';
 import ReadinessAssessmentsPage from './components/ReadinessAssessmentsPage';
+import StudySchedulePage from './components/StudySchedulePage';
+import FreeTutorialsPage from './components/FreeTutorialsPage';
+import StudyPlanPage from './components/StudyPlanPage';
 import MySpaceProfilePage from './components/MySpaceProfilePage';
 import ExamIntroductionPage from './components/ExamIntroductionPage';
 import AssessmentQuestionsPage from './components/AssessmentQuestionsPage';
@@ -136,8 +143,30 @@ export default function App() {
     if (cleanRoute === 'practice' || cleanRoute === 'practise' || cleanRoute === 'self-assessment') {
       return 'practice';
     }
+    if (
+      cleanRoute === 'free-tutorials' ||
+      cleanRoute === 'freetutorials' ||
+      cleanRoute === 'free_tutorials' ||
+      cleanRoute === 'tutorials'
+    ) {
+      return 'free-tutorials';
+    }
+    if (cleanRoute === 'study-plan' || cleanRoute === 'studyplan') {
+      return 'study-plan';
+    }
+    if (cleanRoute === 'study-schedule' || cleanRoute === 'schedule') {
+      return 'study-schedule';
+    }
     if (cleanRoute === 'live-classes' || cleanRoute === 'liveclasses' || cleanRoute === 'live_classes' || cleanRoute === 'live') {
       return 'live-classes';
+    }
+    if (
+      cleanRoute === 'all-courses' ||
+      cleanRoute === 'allcourses' ||
+      cleanRoute === 'courses/all' ||
+      cleanRoute === 'learn/all-courses'
+    ) {
+      return 'all-courses';
     }
     if (cleanRoute === 'courses' || cleanRoute === 'learn') {
       return 'courses';
@@ -166,7 +195,16 @@ export default function App() {
     if (cleanRoute === 'signup' || cleanRoute === 'sign-up' || cleanRoute === 'register') {
       return 'signup';
     }
-    if (['login', 'forgot-password', 'dashboard'].includes(cleanRoute)) {
+    if (
+      [
+        'login',
+        'forgot-password',
+        'reset-password',
+        'otp-verification',
+        'password-reset-success',
+        'dashboard',
+      ].includes(cleanRoute)
+    ) {
       return cleanRoute;
     }
 
@@ -187,6 +225,7 @@ export default function App() {
     getLatestAssessmentResult()
   );
   const [reviewQuestionIndex, setReviewQuestionIndex] = useState(0);
+  const [resetContact, setResetContact] = useState('');
   const [signUpFormData, setSignUpFormData] = useState(() => {
     try {
       const saved = sessionStorage.getItem('canopedia_signup_draft');
@@ -207,6 +246,7 @@ export default function App() {
 
   const handleOpenExamIntroduction = (context = {}) => {
     const nextContext = {
+      assessmentId: context.assessmentId || null,
       title: context.title || 'RECOGNITION PRACTICE',
       returnRoute: context.returnRoute || currentRoute || 'courses',
       questions: context.questions || null,
@@ -326,9 +366,32 @@ export default function App() {
       {currentRoute === 'forgot-password' && (
         <ForgotPasswordPage
           onBackToSignIn={() => navigateTo('login')}
-          onResetCodeSent={(email) => {
-            console.log('Reset code dispatched to:', email);
+          onResetCodeSent={(contact) => {
+            setResetContact(contact || '');
+            navigateTo('otp-verification');
           }}
+        />
+      )}
+
+      {/* 4b. Reset Password Page (UI Only) */}
+      {currentRoute === 'reset-password' && (
+        <ResetPasswordPage
+          onBackToLogin={() => navigateTo('login')}
+          onResetSuccess={() => navigateTo('password-reset-success')}
+        />
+      )}
+
+      {/* 4d. Password Reset Success Page (UI Only) */}
+      {currentRoute === 'password-reset-success' && (
+        <PasswordResetSuccessPage onBackToSignIn={() => navigateTo('login')} />
+      )}
+
+      {/* 4c. OTP Verification Page (UI Only) */}
+      {currentRoute === 'otp-verification' && (
+        <OtpVerificationPage
+          contact={resetContact}
+          onBack={() => navigateTo('forgot-password')}
+          onVerifySuccess={() => navigateTo('reset-password')}
         />
       )}
 
@@ -341,7 +404,12 @@ export default function App() {
           onNavigateReadiness={() => navigateTo('readiness-assessments')}
           onNavigateProfile={() => navigateTo('profile')}
           onStartAssessment={handleOpenExamIntroduction}
-          onViewResults={() => navigateTo('assessment-results')}
+          onViewResults={(backendResult) => {
+            if (backendResult) {
+              setLatestAssessmentResult(backendResult);
+            }
+            navigateTo('assessment-results');
+          }}
           onLogout={() => {
             demoAuthService.logout();
             navigateTo('welcome');
@@ -349,13 +417,26 @@ export default function App() {
         />
       )}
 
-      {/* 6. Available Courses Page */}
+      {/* 6. Default Student Learn Landing Page */}
       {currentRoute === 'courses' && (
+        <StudentLearnPage
+          onNavigateHome={() => navigateTo('dashboard')}
+          onNavigatePractice={() => navigateTo('practice')}
+          onNavigateLiveClasses={() => navigateTo('live-classes')}
+          onNavigateProfile={() => navigateTo('profile')}
+          onSeeAllCourses={() => navigateTo('all-courses')}
+          onStartAssessment={handleOpenExamIntroduction}
+        />
+      )}
+
+      {/* 6b. All Courses Page (Opened via "See All Courses") */}
+      {currentRoute === 'all-courses' && (
         <CoursesPage
           onNavigateHome={() => navigateTo('dashboard')}
           onNavigatePractice={() => navigateTo('practice')}
           onNavigateLiveClasses={() => navigateTo('live-classes')}
           onNavigateProfile={() => navigateTo('profile')}
+          onBackToLearn={() => navigateTo('courses')}
           onStartAssessment={handleOpenExamIntroduction}
           onLogout={() => {
             demoAuthService.logout();
@@ -387,7 +468,12 @@ export default function App() {
           onNavigateReadiness={() => navigateTo('readiness-assessments')}
           onNavigateProfile={() => navigateTo('profile')}
           onStartAssessment={handleOpenExamIntroduction}
-          onViewResults={() => navigateTo('assessment-results')}
+          onViewResults={(backendResult) => {
+            if (backendResult) {
+              setLatestAssessmentResult(backendResult);
+            }
+            navigateTo('assessment-results');
+          }}
           onLogout={() => {
             demoAuthService.logout();
             navigateTo('welcome');
@@ -404,7 +490,12 @@ export default function App() {
           onNavigateLiveClasses={() => navigateTo('live-classes')}
           onNavigateProfile={() => navigateTo('profile')}
           onStartAssessment={handleOpenExamIntroduction}
-          onViewResults={() => navigateTo('assessment-results')}
+          onViewResults={(backendResult) => {
+            if (backendResult) {
+              setLatestAssessmentResult(backendResult);
+            }
+            navigateTo('assessment-results');
+          }}
           onLogout={() => {
             demoAuthService.logout();
             navigateTo('welcome');
@@ -443,6 +534,7 @@ export default function App() {
       {currentRoute === 'assessment-complete' && (
         <AssessmentResultsPage
           resultData={latestAssessmentResult}
+          resultId={latestAssessmentResult?.resultId}
           onReviewAnswers={(startIdx = 0) => {
             const refreshed = getLatestAssessmentResult() || latestAssessmentResult;
             if (refreshed) setLatestAssessmentResult(refreshed);
@@ -494,6 +586,7 @@ export default function App() {
       {currentRoute === 'assessment-results' && (
         <AssessmentReviewDashboardPage
           resultData={latestAssessmentResult}
+          resultId={latestAssessmentResult?.resultId}
           onOpenDetailedReview={(questionIdx = 0) => {
             const refreshed = getLatestAssessmentResult() || latestAssessmentResult;
             if (refreshed) setLatestAssessmentResult(refreshed);
@@ -520,6 +613,7 @@ export default function App() {
       {currentRoute === 'review-answers' && (
         <DedicatedReviewAnswersPage
           resultData={latestAssessmentResult}
+          resultId={latestAssessmentResult?.resultId}
           initialQuestionIndex={reviewQuestionIndex}
           onBackToResults={() => navigateTo('assessment-results')}
           onNavigateHome={() => navigateTo('dashboard')}
@@ -527,6 +621,40 @@ export default function App() {
           onNavigatePractice={() => navigateTo('practice')}
           onNavigateLiveClasses={() => navigateTo('live-classes')}
           onNavigateProfile={() => navigateTo('profile')}
+        />
+      )}
+
+      {/* 10b. Study Schedule Page (UI Only) */}
+      {currentRoute === 'study-schedule' && (
+        <StudySchedulePage
+          onNavigateHome={() => navigateTo('dashboard')}
+          onNavigateCourses={() => navigateTo('courses')}
+          onNavigatePractice={() => navigateTo('practice')}
+          onNavigateLiveClasses={() => navigateTo('live-classes')}
+          onNavigateProfile={() => navigateTo('profile')}
+        />
+      )}
+
+      {/* 10c. Free Tutorials Page (UI Only) */}
+      {currentRoute === 'free-tutorials' && (
+        <FreeTutorialsPage
+          onNavigateHome={() => navigateTo('dashboard')}
+          onNavigateCourses={() => navigateTo('courses')}
+          onNavigatePractice={() => navigateTo('practice')}
+          onNavigateLiveClasses={() => navigateTo('live-classes')}
+          onNavigateProfile={() => navigateTo('profile')}
+        />
+      )}
+
+      {/* 10d. Study Plan Page (UI Only) */}
+      {currentRoute === 'study-plan' && (
+        <StudyPlanPage
+          onNavigateHome={() => navigateTo('dashboard')}
+          onNavigateCourses={() => navigateTo('courses')}
+          onNavigatePractice={() => navigateTo('practice')}
+          onNavigateLiveClasses={() => navigateTo('live-classes')}
+          onNavigateProfile={() => navigateTo('profile')}
+          onConfigureStudyPlan={() => navigateTo('study-schedule')}
         />
       )}
 

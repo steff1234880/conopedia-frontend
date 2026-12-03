@@ -30,12 +30,15 @@ export default function ForgotPasswordPage({ onBackToSignIn, onResetCodeSent }) 
   const [isSuccess, setIsSuccess] = useState(false);
 
   const validate = () => {
-    if (!email.trim()) {
-      setError('Email address is required');
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setError('Email address or mobile number is required');
       return false;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError('Please enter a valid email address');
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+    const isPhone = /^\+?[\d\s\-()]{7,15}$/.test(trimmed);
+    if (!isEmail && !isPhone) {
+      setError('Please enter a valid email address or mobile number');
       return false;
     }
     setError(null);
@@ -46,15 +49,10 @@ export default function ForgotPasswordPage({ onBackToSignIn, onResetCodeSent }) 
     e.preventDefault();
     if (!validate()) return;
 
-    setIsLoading(true);
-    // Simulate API request to send reset code
-    setTimeout(() => {
-      setIsLoading(false);
-      setIsSuccess(true);
-      if (onResetCodeSent) {
-        onResetCodeSent(email);
-      }
-    }, 500);
+    setIsSuccess(true);
+    if (onResetCodeSent) {
+      onResetCodeSent(email.trim());
+    }
   };
 
   return (

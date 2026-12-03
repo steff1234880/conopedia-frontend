@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import canopediaWordmark from '../assets/canopedia-wordmark.png';
 import userAvatar from '../assets/user-avatar.png';
-import examIntroHero from '../assets/exam-intro-hero.png';
 import { MobileTopHeader, MobileBottomNav } from './MobileNavigation';
 
 /**
@@ -85,6 +84,7 @@ export default function ExamIntroductionPage({
                     if (link === 'Learn' && onNavigateCourses) onNavigateCourses();
                     if (link === 'Practice' && onNavigatePractice) onNavigatePractice();
                     if (link === 'Live Classes' && onNavigateLiveClasses) onNavigateLiveClasses();
+                    if (link === 'Study Schedule') window.location.hash = '/study-schedule';
                   }}
                   className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all cursor-pointer ${
                     isActive
@@ -172,14 +172,46 @@ export default function ExamIntroductionPage({
           />
 
           <div className="relative z-10 flex flex-col items-center text-center">
-            {/* Hero Illustration */}
+            {/* Hero Vector Illustration */}
             <div className="w-[168px] sm:w-[192px] mb-5 flex items-center justify-center">
-              <img
-                src={examIntroHero}
-                alt="Exam introduction illustration"
-                className="w-full h-auto object-contain pointer-events-none select-none"
-                loading="eager"
-              />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 424 350"
+                role="img"
+                aria-label="Exam introduction illustration"
+                className="w-full h-auto pointer-events-none select-none"
+              >
+                <rect width="424" height="350" rx="28" fill="#EAF3FF" />
+                <circle cx="212" cy="170" r="118" fill="#F4F9FF" />
+                <g stroke="#38BDF8" strokeWidth="4" strokeLinecap="round">
+                  <line x1="78" y1="124" x2="98" y2="124" />
+                  <line x1="88" y1="114" x2="88" y2="134" />
+                  <line x1="326" y1="140" x2="344" y2="140" />
+                  <line x1="335" y1="131" x2="335" y2="149" />
+                </g>
+                <circle cx="118" cy="82" r="6" fill="#BAE6FD" />
+                <circle cx="318" cy="72" r="6" fill="#38BDF8" />
+                <polygon points="104,225 224,258 318,225 198,192" fill="#BAE6FD" />
+                <polygon points="104,225 224,258 224,274 104,241" fill="#0284C7" />
+                <polygon points="224,258 318,225 318,241 224,274" fill="#FFFFFF" stroke="#0284C7" strokeWidth="3" />
+                <polygon points="108,195 228,228 322,195 202,162" fill="#7DD3FC" />
+                <polygon points="108,195 228,228 228,244 108,211" fill="#0066CC" />
+                <polygon points="228,228 322,195 322,211 228,244" fill="#FFFFFF" stroke="#0066CC" strokeWidth="3" />
+                <polygon points="102,165 222,198 316,165 196,132" fill="#E0F2FE" />
+                <polygon points="102,165 222,198 222,214 102,181" fill="#38BDF8" />
+                <polygon points="222,198 316,165 316,181 222,214" fill="#FFFFFF" stroke="#38BDF8" strokeWidth="3" />
+                <g transform="rotate(-10 205 118)">
+                  <rect x="150" y="56" width="110" height="124" rx="20" fill="#FFFFFF" stroke="#0066CC" strokeWidth="10" />
+                  <rect x="196" y="88" width="18" height="58" rx="4" fill="#0066CC" />
+                  <rect x="176" y="108" width="58" height="18" rx="4" fill="#0066CC" />
+                </g>
+                <path d="M242,108 L242,144 C242,168 292,168 292,144 L292,86" fill="none" stroke="#1E293B" strokeWidth="10" strokeLinecap="round" />
+                <circle cx="292" cy="82" r="12" fill="#1E293B" />
+                <circle cx="292" cy="82" r="5" fill="#BAE6FD" />
+                <path d="M267,162 C267,196 306,196 306,222" fill="none" stroke="#1E293B" strokeWidth="9" strokeLinecap="round" />
+                <circle cx="306" cy="232" r="18" fill="#0066CC" />
+                <circle cx="306" cy="232" r="8" fill="#FFFFFF" />
+              </svg>
             </div>
 
             {/* Pill Label: EXAM INTRODUCTION */}

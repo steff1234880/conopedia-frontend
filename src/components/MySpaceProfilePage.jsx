@@ -135,6 +135,7 @@ export default function MySpaceProfilePage({
                     if (link === 'Learn') onNavigateCourses();
                     if (link === 'Practice') onNavigatePractice();
                     if (link === 'Live Classes') onNavigateLiveClasses();
+                    if (link === 'Study Schedule') window.location.hash = '/study-schedule';
                   }}
                   className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all cursor-pointer ${
                     isActive

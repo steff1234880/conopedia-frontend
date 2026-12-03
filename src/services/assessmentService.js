@@ -1,3 +1,5 @@
+import { apiRequest } from './apiClient';
+
 /**
  * Conopidea NCLEX-RN Assessment Data & API Adapter Service
  *
@@ -438,10 +440,12 @@ function normalizeExternalQuestions(rawList) {
   if (!Array.isArray(rawList) || rawList.length === 0) return null;
 
   return rawList.map((item, idx) => {
-    const rawType = String(item.type || item.questionType || '').toLowerCase();
+    const rawType = String(item.type || item.question_type || item.questionType || '').toLowerCase();
     let normalizedType = item.type;
 
-    if (rawType.includes('matrix')) normalizedType = 'matrix-grid';
+    if (rawType.includes('single_choice') || rawType === 'single-choice') {
+      normalizedType = 'single-choice';
+    } else if (rawType.includes('matrix')) normalizedType = 'matrix-grid';
     else if (rawType.includes('dosage') || rawType.includes('numeric') || rawType.includes('calc'))
       normalizedType = 'dosage-calc';
     else if (rawType.includes('incident') || rawType.includes('highlight'))
@@ -456,14 +460,188 @@ function normalizeExternalQuestions(rawList) {
     )
       normalizedType = 'multiple-response';
 
+    const correctAns = item.correct_answer ?? item.correctAnswer;
+    const normalizedOptions = Array.isArray(item.options)
+      ? item.options.map((opt) => ({
+          ...opt,
+          id: opt.id ?? opt.key,
+          key: opt.key ?? opt.id,
+          isCorrect:
+            opt.isCorrect !== undefined
+              ? opt.isCorrect
+              : correctAns !== undefined && String(opt.key ?? opt.id) === String(correctAns),
+        }))
+      : item.options;
+
     return {
       ...item,
       id: item.id || `api-q-${idx + 1}`,
-      questionNumber: item.questionNumber || idx + 1,
+      questionNumber: item.questionNumber || item.order || idx + 1,
       type: normalizedType || 'multiple-response',
+      typeBadge:
+        item.typeBadge ||
+        (normalizedType === 'single-choice' ? 'SINGLE CHOICE MCQ' : item.question_type),
+      prompt: item.prompt || item.description || item.title || '',
+      options: normalizedOptions,
+      correctAnswer: correctAns,
+      rationale: item.rationale || item.explanation || '',
       clientRecord: item.clientRecord || SICKLE_CELL_CLIENT_RECORD,
     };
   });
+}
+
+/**
+ * 1. GET /departments (Bearer token authentication)
+ */
+export async function fetchDepartments() {
+  const res = await apiRequest('/departments');
+  return Array.isArray(res?.data) ? res.data : [];
+}
+
+/**
+ * 2. GET /assessments?department_id={id}&topic_id={id}
+ */
+export async function fetchAssessments({ departmentId, topicId } = {}) {
+  const params = new URLSearchParams();
+  if (departmentId !== undefined && departmentId !== null && departmentId !== '') {
+    params.set('department_id', String(departmentId));
+  }
+  if (topicId !== undefined && topicId !== null && topicId !== '') {
+    params.set('topic_id', String(topicId));
+  }
+  const qs = params.toString();
+  const res = await apiRequest(`/assessments${qs ? `?${qs}` : ''}`);
+  return Array.isArray(res?.data) ? res.data : [];
+}
+
+/**
+ * 3. GET /assessments/{assessment_id}
+ */
+export async function fetchAssessmentById(assessmentId) {
+  const res = await apiRequest(`/assessments/${assessmentId}`);
+  const detail = res?.data || {};
+  const normalizedQuestions = normalizeExternalQuestions(detail.questions || []);
+  return {
+    ...detail,
+    questions: normalizedQuestions || [],
+  };
+}
+
+/**
+ * 4. POST /assessments/{assessment_id}/results
+ */
+export async function submitAssessmentResults(assessmentId, payload) {
+  return apiRequest(`/assessments/${assessmentId}/results`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+const RESULT_ID_MAP_KEY = 'canopedia_result_id_by_assessment';
+
+export function saveResultIdForAssessment(assessmentId, resultId) {
+  if (!assessmentId || !resultId) return;
+  try {
+    const raw = localStorage.getItem(RESULT_ID_MAP_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    map[String(assessmentId)] = resultId;
+    localStorage.setItem(RESULT_ID_MAP_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getStoredResultIdForAssessment(assessmentId) {
+  if (!assessmentId) return null;
+  try {
+    const raw = localStorage.getItem(RESULT_ID_MAP_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    return map[String(assessmentId)] || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Normalizes a backend result payload (from POST /assessments/{id}/results or
+ * GET /assessment-results/{result_id}) into the shape used by Results & Review pages.
+ */
+export function normalizeBackendResultToAppFormat(apiData, fallbackQuestions = []) {
+  if (!apiData) return null;
+  const items = Array.isArray(apiData.items) ? apiData.items : [];
+  const answersMap = {};
+  const normalizedQuestions = items.map((item, idx) => {
+    const qId = item.question_id ?? `api-q-${idx + 1}`;
+    answersMap[qId] = item.student_answer;
+    const matchedFallback = (fallbackQuestions || []).find((fq) => String(fq.id) === String(qId));
+    return {
+      ...(matchedFallback || {}),
+      id: qId,
+      questionNumber: item.question_order || idx + 1,
+      type:
+        matchedFallback?.type ||
+        (String(item.question_type || '').toUpperCase().includes('SINGLE_CHOICE')
+          ? 'single-choice'
+          : 'multiple-response'),
+      typeBadge: item.question_type || matchedFallback?.typeBadge || 'SINGLE CHOICE MCQ',
+      prompt: matchedFallback?.prompt || item.question_title || `Question ${idx + 1}`,
+      reviewTitle: item.question_title || matchedFallback?.reviewTitle || `Question ${idx + 1}`,
+      clientNeedsCategory: apiData.topic || matchedFallback?.clientNeedsCategory || 'Clinical Judgment',
+      correctAnswer: item.correct_answer,
+      rationale: item.explanation || matchedFallback?.rationale || '',
+      options: matchedFallback?.options || [
+        {
+          id: item.student_answer,
+          key: item.student_answer,
+          text: item.student_answer_text || String(item.student_answer ?? ''),
+          isCorrect: item.status === 'correct',
+        },
+      ],
+    };
+  });
+
+  const totalQuestions = apiData.total_questions ?? normalizedQuestions.length;
+  const completedCount = apiData.total_attended ?? totalQuestions;
+  const correctCount = apiData.total_correct ?? 0;
+  const scorePercent = Math.round(Number(apiData.percentage ?? 0));
+
+  return {
+    resultId: apiData.result_id ?? apiData.id ?? null,
+    assessmentId: apiData.assessment_id ?? null,
+    practiceLabel: apiData.assessment_title || 'PRACTICE ASSESSMENT',
+    completedAtFormatted: apiData.submitted_at || 'Just now',
+    totalQuestions,
+    completedCount,
+    completionRatePercent:
+      totalQuestions > 0 ? Math.round((completedCount / totalQuestions) * 100) : 0,
+    scorePercent,
+    benchmarkPercent: 70,
+    benchmarkMet: scorePercent >= 70,
+    correctCount,
+    reviewItemsCount: Math.max(0, totalQuestions - correctCount),
+    timeSpentFormatted: apiData.time_taken_formatted || formatDurationShort(apiData.total_time_taken || 0),
+    elapsedSeconds: apiData.total_time_taken || 0,
+    questions: normalizedQuestions.length > 0 ? normalizedQuestions : fallbackQuestions,
+    answers: answersMap,
+    backendItems: items,
+    returnRoute: 'practice',
+  };
+}
+
+/**
+ * 5. GET /assessment-results/{result_id}
+ */
+export async function fetchAssessmentResults(resultId) {
+  if (!resultId) return null;
+  try {
+    const res = await apiRequest(`/assessment-results/${resultId}`);
+    return res?.data || null;
+  } catch (err) {
+    if (err?.status === 404) {
+      return null;
+    }
+    throw err;
+  }
 }
 
 export async function loadAssessmentQuestions(assessmentContext = {}) {
@@ -472,34 +650,22 @@ export async function loadAssessmentQuestions(assessmentContext = {}) {
     return normalizeExternalQuestions(assessmentContext.questions);
   }
 
-  // 2. Global preloaded assessment payload if injected by host
+  // 2. Live Backend API fetch for specific assessmentId via GET /assessments/{assessment_id}
+  if (assessmentContext?.assessmentId) {
+    const detail = await fetchAssessmentById(assessmentContext.assessmentId);
+    if (Array.isArray(detail?.questions) && detail.questions.length > 0) {
+      return detail.questions;
+    }
+    throw new Error('No questions returned for this assessment.');
+  }
+
+  // 3. Global preloaded assessment payload if injected by host
   if (
     typeof window !== 'undefined' &&
     Array.isArray(window.__CANOPEDIA_ASSESSMENT_DATA__) &&
     window.__CANOPEDIA_ASSESSMENT_DATA__.length > 0
   ) {
     return normalizeExternalQuestions(window.__CANOPEDIA_ASSESSMENT_DATA__);
-  }
-
-  // 3. Configured Backend API fetch if VITE_API_BASE_URL is defined
-  const apiBase = import.meta.env?.VITE_API_BASE_URL;
-  if (apiBase) {
-    try {
-      const endpoint = assessmentContext?.assessmentId
-        ? `${apiBase.replace(/\/$/, '')}/assessments/${assessmentContext.assessmentId}/questions`
-        : `${apiBase.replace(/\/$/, '')}/assessments/questions`;
-      const response = await fetch(endpoint, {
-        headers: { Accept: 'application/json' },
-      });
-      if (response.ok) {
-        const payload = await response.json();
-        const list = Array.isArray(payload) ? payload : payload?.questions || payload?.data;
-        const normalized = normalizeExternalQuestions(list);
-        if (normalized) return normalized;
-      }
-    } catch {
-      // Gracefully fall back to bundled NGN clinical item bank when offline/unconfigured
-    }
   }
 
   // 4. Built-in Conopidea NGN Clinical Assessment Bank
@@ -513,6 +679,13 @@ export function evaluateQuestionResponse(question, response) {
   if (!question) return { isAnswered: false, isCorrect: false };
 
   switch (question.type) {
+    case 'single-choice': {
+      const isAnswered = response !== undefined && response !== null && response !== '';
+      if (!isAnswered) return { isAnswered: false, isCorrect: false };
+      const expected = question.correctAnswer ?? question.correctOptionId;
+      const isCorrect = String(response) === String(expected);
+      return { isAnswered: true, isCorrect };
+    }
     case 'matrix-grid': {
       // response: { [rowId]: string[] }
       const map = response && typeof response === 'object' ? response : {};
