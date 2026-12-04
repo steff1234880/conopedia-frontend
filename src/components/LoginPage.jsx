@@ -72,7 +72,7 @@ export default function LoginPage({ onBack, onCreateAccount, onForgotPassword, o
       */}
       <section 
         aria-label="Brand Presentation"
-        className="relative w-full md:w-[41%] lg:w-[40%] xl:w-[39%] min-h-[440px] md:min-h-screen flex flex-col justify-between items-center text-center px-6 py-7 sm:px-10 sm:py-9 lg:px-12 lg:py-10 overflow-hidden bg-gradient-to-b from-[#8fd8fa] via-[#aee3fb] to-[#daf1fd]"
+        className="hidden md:flex relative w-full md:w-[41%] lg:w-[40%] xl:w-[39%] min-h-[440px] md:min-h-screen flex-col justify-between items-center text-center px-6 py-7 sm:px-10 sm:py-9 lg:px-12 lg:py-10 overflow-hidden bg-gradient-to-b from-[#8fd8fa] via-[#aee3fb] to-[#daf1fd]"
       >
         {/* Soft Ambient Floating Spheres */}
         <div 
@@ -136,11 +136,31 @@ export default function LoginPage({ onBack, onCreateAccount, onForgotPassword, o
       */}
       <section 
         aria-label="Login Form"
-        className="w-full md:w-[59%] lg:w-[60%] xl:w-[61%] min-h-[500px] md:min-h-screen flex flex-col items-center justify-center px-6 sm:px-12 py-12 md:py-16 bg-white relative"
+        className="w-full md:w-[59%] lg:w-[60%] xl:w-[61%] min-h-screen flex flex-col items-center justify-start md:justify-center px-6 sm:px-12 py-6 md:py-16 bg-white relative"
       >
-        {/* Back button to Welcome Page */}
+        {/* Mobile Header: Back button + Centered Wordmark */}
+        <div className="w-full flex md:hidden items-center justify-center relative mb-8 pt-1">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Go back to Welcome"
+              className="absolute left-0 w-10 h-10 rounded-full bg-white border border-[#e2e8f0] shadow-xs flex items-center justify-center text-[#475569] hover:bg-[#f1f5f9] hover:text-[#0f172a] active:scale-95 transition-all cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5 -ml-0.5" />
+            </button>
+          )}
+          <img
+            src={canopediaWordmark}
+            alt="canopedia"
+            className="h-5 w-auto object-contain pointer-events-none"
+            loading="eager"
+          />
+        </div>
+
+        {/* Desktop Back button to Welcome Page */}
         {onBack && (
-          <div className="absolute top-6 left-6 sm:top-10 sm:left-12">
+          <div className="hidden md:block absolute top-6 left-6 sm:top-10 sm:left-12">
             <button
               type="button"
               onClick={onBack}
@@ -153,6 +173,15 @@ export default function LoginPage({ onBack, onCreateAccount, onForgotPassword, o
         )}
 
         <div className="w-full max-w-[360px] sm:max-w-[380px] flex flex-col">
+          {/* Mobile Sphere Logo */}
+          <div className="flex md:hidden justify-start mb-5">
+            <img
+              src={leftLogo}
+              alt="Canopedia Sphere Logo"
+              className="w-24 h-24 object-contain pointer-events-none select-none drop-shadow-[0_8px_18px_rgba(25,95,170,0.16)]"
+              loading="eager"
+            />
+          </div>
           
           {/* Heading */}
           <h2 className="text-[26px] sm:text-[29px] font-bold text-[#1e2733] tracking-tight leading-snug mb-2">
