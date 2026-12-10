@@ -23,6 +23,8 @@ import AssessmentQuestionsPage from './components/AssessmentQuestionsPage';
 import AssessmentResultsPage from './components/AssessmentResultsPage';
 import AssessmentReviewDashboardPage from './components/AssessmentReviewDashboardPage';
 import DedicatedReviewAnswersPage from './components/DedicatedReviewAnswersPage';
+import TutorBoard from './components/tutor/TutorBoard';
+import { TUTOR_PAGES } from './components/tutor/tutorMockData';
 import { demoAuthService } from './services/authService';
 import { getLatestAssessmentResult } from './services/assessmentService';
 
@@ -45,6 +47,12 @@ export default function App() {
     const rawHash = window.location.hash.split('?')[0].replace(/^#\/?/, '').trim().toLowerCase();
     const rawPath = window.location.pathname.split('?')[0].replace(/^\/+|\/+$/g, '').trim().toLowerCase();
     const cleanRoute = (rawHash || rawPath).replace(/\/+$/, '');
+
+    // Tutor Board (separate UI section): #/tutor, #/tutor/<page>
+    if (cleanRoute === 'tutor' || cleanRoute.startsWith('tutor/')) {
+      const tutorPage = cleanRoute.split('/')[1] || 'dashboard';
+      return `tutor/${TUTOR_PAGES.includes(tutorPage) ? tutorPage : 'dashboard'}`;
+    }
 
     // Direct match or normalize aliases
     if (
@@ -655,6 +663,15 @@ export default function App() {
           onNavigateLiveClasses={() => navigateTo('live-classes')}
           onNavigateProfile={() => navigateTo('profile')}
           onConfigureStudyPlan={() => navigateTo('study-schedule')}
+        />
+      )}
+
+      {/* 11. Tutor Board (UI only, mock data) */}
+      {currentRoute.startsWith('tutor/') && (
+        <TutorBoard
+          page={currentRoute.split('/')[1]}
+          onNavigate={(tutorPage) => navigateTo(`tutor/${tutorPage}`)}
+          onSignOut={() => navigateTo('login')}
         />
       )}
 
