@@ -9,8 +9,10 @@ import TutorSettingsPage from './TutorSettingsPage';
 import { BatchHeaderBar } from './TutorBatchHeader';
 import TutorStudentProfilePage, { StudentProfileHeader } from './TutorStudentProfilePage';
 import TutorAssignmentEditorPage, { AssignmentEditorHeader, DiscardChangesModal } from './TutorAssignmentEditorPage';
+import TutorAttendancePage, { AttendanceHeader } from './TutorAttendance';
 import { Modal, Field, inputClass, PrimaryButton, SecondaryButton, Toast } from './TutorUI';
 import { batches, TUTOR_PAGES, getBatchRoster, draftToForm } from './tutorMockData';
+import { ATTENDANCE_TODAY, addDays, weekStart, getAttendance, saveAttendance } from './attendanceStore';
 
 /**
  * Canopedia Tutor Board — UI only.
@@ -127,17 +129,48 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
   const [discardOpen, setDiscardOpen] = useState(false);
   // Any page change (sidebar, search, browser back/forward, typed URL) closes the profile.
   const [profilePage, setProfilePage] = useState(current);
+  // Attendance workflow: opened from Batches → Overview → Mark attendance (same overlay approach).
+  const [attendance, setAttendance] = useState(null);
   if (profilePage !== current) {
     setProfilePage(current);
     setProfile(null);
     setEditor(null);
+    setAttendance(null);
   }
   const profileOpen = profile && profile.openedOn === current;
   const closeProfile = () => setProfile(null);
   const navigate = (p) => {
     setProfile(null);
     setEditor(null);
+    setAttendance(null);
     onNavigate(p);
+  };
+
+  const attendanceOpen = attendance && attendance.openedOn === current;
+  const patchAttendance = (patch) => setAttendance((f) => ({ ...f, ...(typeof patch === 'function' ? patch(f) : patch) }));
+  const openAttendance = (batch = selectedBatch) =>
+    setAttendance({ batch, view: 'mark', date: ATTENDANCE_TODAY, statuses: getAttendance(batch, ATTENDANCE_TODAY) || {}, week: weekStart(ATTENDANCE_TODAY), savedDate: null, version: 0, openedOn: current });
+  const attendanceActions = {
+    setStatus: (id, status) => patchAttendance((f) => ({ statuses: { ...f.statuses, [id]: status } })),
+    markAll: () => patchAttendance((f) => ({ statuses: Object.fromEntries(getBatchRoster(f.batch).map((s) => [s.id, 'present'])) })),
+    reset: () => patchAttendance({ statuses: {} }),
+    changeDate: (step) => patchAttendance((f) => {
+      const date = addDays(f.date, step);
+      return { date, statuses: getAttendance(f.batch, date) || {} };
+    }),
+    save: () => {
+      const { batch, date, statuses } = attendance;
+      const missing = getBatchRoster(batch).filter((s) => !statuses[s.id]).length;
+      if (missing) return notify(`Mark all students before saving · ${missing} not marked`);
+      saveAttendance(batch, date, statuses);
+      patchAttendance((f) => ({ view: 'saved', savedDate: date, version: f.version + 1 }));
+      window.scrollTo({ top: 0 });
+    },
+    edit: () => patchAttendance((f) => ({ view: 'mark', date: f.savedDate, statuses: getAttendance(f.batch, f.savedDate) || {} })),
+    openWeekly: () => patchAttendance((f) => ({ view: 'weekly', week: weekStart(f.date) })),
+    changeWeek: (step) => patchAttendance((f) => ({ week: addDays(f.week, step * 7) })),
+    backToMark: () => patchAttendance({ view: 'mark' }),
+    close: () => setAttendance(null),
   };
   const openStudent = (student, batch = selectedBatch) => setProfile({ student, batch, openedOn: current });
   // Main Students page: look the student up in their batch roster so the profile matches the batch views.
@@ -189,13 +222,16 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
       <AssignmentEditorHeader title={editor.form.title} onPublish={() => saveEditor('Active')} onSaveDraft={() => saveEditor('Draft')} onCancel={cancelEditor} />
     );
   }
-  const overlayOpen = profileOpen || editorOpen;
+  if (attendanceOpen) headerContent = <AttendanceHeader flow={attendance} actions={attendanceActions} />;
+  const overlayOpen = profileOpen || editorOpen || attendanceOpen;
 
   return (
     <TutorLayout page={profileOpen ? 'students' : editorOpen ? 'assignments' : current} onNavigate={navigate} onSignOut={onSignOut} headerContent={headerContent}>
       <div className={overlayOpen ? 'hidden' : ''}>
         {current === 'dashboard' && <TutorDashboardPage {...shared} />}
-        {current === 'batches' && <TutorBatchesPage {...shared} batchId={batchId} onSelectBatch={setBatchId} onOpenStudent={openStudent} onEditDraft={openDraft} />}
+        {current === 'batches' && (
+          <TutorBatchesPage {...shared} batchId={batchId} onSelectBatch={setBatchId} onOpenStudent={openStudent} onEditDraft={openDraft} onMarkAttendance={openAttendance} />
+        )}
         {current === 'students' && <TutorStudentsPage {...shared} onOpenStudent={openWorkspaceStudent} />}
         {current === 'schedule' && <TutorSchedulePage {...shared} />}
         {current === 'assignments' && <TutorAssignmentsPage {...shared} />}
@@ -204,6 +240,8 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
       {profileOpen && (
         <TutorStudentProfilePage key={profile.student.id} student={profile.student} batch={profile.batch} onBack={closeProfile} notify={notify} />
       )}
+
+      {attendanceOpen && <TutorAttendancePage flow={attendance} actions={attendanceActions} />}
 
       {editorOpen && (
         <TutorAssignmentEditorPage

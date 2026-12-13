@@ -13,7 +13,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import { batches, getBatchDetail } from './tutorMockData';
-import { Card, SectionHeader, LinkButton, Badge, InitialsAvatar, ProgressBar, PrimaryButton, SecondaryButton, Modal, EmptyState } from './TutorUI';
+import { Card, SectionHeader, LinkButton, Badge, InitialsAvatar, ProgressBar, PrimaryButton, SecondaryButton, EmptyState } from './TutorUI';
 import { BatchHeaderCard } from './TutorBatchHeader';
 import TutorBatchStudentsTab from './TutorBatchStudentsTab';
 import TutorBatchAssignmentsTab from './TutorBatchAssignmentsTab';
@@ -233,53 +233,12 @@ function OverviewTab({ batch, detail, onTab, onMarkAttendance, notify }) {
   );
 }
 
-function MarkAttendanceModal({ open, batch, roster, onClose, onSave }) {
-  const [absent, setAbsent] = useState({});
-  return (
-    <Modal
-      open={open}
-      title={`Mark attendance · ${batch.name}`}
-      onClose={onClose}
-      footer={
-        <>
-          <SecondaryButton onClick={onClose}>Cancel</SecondaryButton>
-          <PrimaryButton onClick={() => onSave(Object.values(absent).filter(Boolean).length)}>Save attendance</PrimaryButton>
-        </>
-      }
-    >
-      {roster.length === 0 ? (
-        <p className="text-[12.5px] text-[#64748b]">The roster for {batch.name} isn’t part of this demo data.</p>
-      ) : (
-        <ul className="divide-y divide-[#f1f5f9]">
-          {roster.map((s) => (
-            <li key={s.id}>
-              <label className="flex items-center gap-2.5 py-2 cursor-pointer">
-                <InitialsAvatar name={s.name} size="w-7 h-7" text="text-[10px]" />
-                <span className="flex-1 text-[12.5px] text-[#0f172a]">{s.name}</span>
-                <span className={`text-[11px] ${absent[s.id] ? 'text-[#dc2626]' : 'text-[#15803d]'}`}>{absent[s.id] ? 'Absent' : 'Present'}</span>
-                <input
-                  type="checkbox"
-                  checked={!absent[s.id]}
-                  onChange={(e) => setAbsent((a) => ({ ...a, [s.id]: !e.target.checked }))}
-                  className="w-4 h-4 accent-[#0a66d8] cursor-pointer"
-                  aria-label={`${s.name} present`}
-                />
-              </label>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Modal>
-  );
-}
-
 /* ---------- page ---------- */
 
-export default function TutorBatchesPage({ batchId, onSelectBatch, onCreateAssignment, onScheduleClass, onNavigate, onOpenStudent, onEditDraft, notify }) {
+export default function TutorBatchesPage({ batchId, onSelectBatch, onCreateAssignment, onScheduleClass, onNavigate, onOpenStudent, onEditDraft, onMarkAttendance, notify }) {
   const batch = batches.find((b) => b.id === batchId) || batches[0];
   const detail = getBatchDetail(batch);
   const [tab, setTab] = useState('Overview');
-  const [attendanceOpen, setAttendanceOpen] = useState(false);
   // On the Assignments tab, "Create assignment" opens the batch-specific form so new items appear in the list.
   const [batchCreateOpen, setBatchCreateOpen] = useState(false);
   const handleCreateAssignment = tab === 'Assignments' ? () => setBatchCreateOpen(true) : onCreateAssignment;
@@ -309,7 +268,7 @@ export default function TutorBatchesPage({ batchId, onSelectBatch, onCreateAssig
 
       <div role="tabpanel" aria-label={tab}>
         {tab === 'Overview' && (
-          <OverviewTab batch={batch} detail={detail} onTab={setTab} onMarkAttendance={() => setAttendanceOpen(true)} notify={notify} />
+          <OverviewTab batch={batch} detail={detail} onTab={setTab} onMarkAttendance={() => onMarkAttendance(batch)} notify={notify} />
         )}
         {tab === 'Students' && <TutorBatchStudentsTab key={batch.id} batch={batch} notify={notify} onOpenStudent={onOpenStudent} />}
         {tab === 'Assignments' && (
@@ -337,17 +296,6 @@ export default function TutorBatchesPage({ batchId, onSelectBatch, onCreateAssig
         )}
       </div>
 
-      <MarkAttendanceModal
-        key={`${batch.id}-${attendanceOpen}`}
-        open={attendanceOpen}
-        batch={batch}
-        roster={detail.roster}
-        onClose={() => setAttendanceOpen(false)}
-        onSave={(absentCount) => {
-          setAttendanceOpen(false);
-          notify(`Attendance saved · ${absentCount} absent (demo)`);
-        }}
-      />
     </div>
   );
 }
