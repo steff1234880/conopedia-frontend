@@ -6,8 +6,11 @@ import TutorStudentsPage from './TutorStudentsPage';
 import TutorSchedulePage from './TutorSchedulePage';
 import TutorAssignmentsPage from './TutorAssignmentsPage';
 import TutorSettingsPage from './TutorSettingsPage';
+import { BatchHeaderBar } from './TutorBatchHeader';
+import TutorStudentProfilePage, { StudentProfileHeader } from './TutorStudentProfilePage';
+import TutorAssignmentEditorPage, { AssignmentEditorHeader, DiscardChangesModal } from './TutorAssignmentEditorPage';
 import { Modal, Field, inputClass, PrimaryButton, SecondaryButton, Toast } from './TutorUI';
-import { batches, TUTOR_PAGES } from './tutorMockData';
+import { batches, TUTOR_PAGES, getBatchRoster, draftToForm } from './tutorMockData';
 
 /**
  * Canopedia Tutor Board — UI only.
@@ -113,14 +116,110 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
     onScheduleClass: () => setModal('class'),
   };
 
+  // Batches page: the selected batch is shown in the shared header (desktop) and the page body.
+  const [batchId, setBatchId] = useState(batches[0].id);
+  const selectedBatch = batches.find((b) => b.id === batchId) || batches[0];
+  // Student profile: opened from Batches → Students. The page underneath stays mounted (hidden),
+  // so going back returns to the same batch, tab, filters and page.
+  const [profile, setProfile] = useState(null);
+  // Assignment editor: opened from Batches → Assignments → Drafts → Continue editing (same overlay approach).
+  const [editor, setEditor] = useState(null);
+  const [discardOpen, setDiscardOpen] = useState(false);
+  // Any page change (sidebar, search, browser back/forward, typed URL) closes the profile.
+  const [profilePage, setProfilePage] = useState(current);
+  if (profilePage !== current) {
+    setProfilePage(current);
+    setProfile(null);
+    setEditor(null);
+  }
+  const profileOpen = profile && profile.openedOn === current;
+  const closeProfile = () => setProfile(null);
+  const navigate = (p) => {
+    setProfile(null);
+    setEditor(null);
+    onNavigate(p);
+  };
+  const openStudent = (student, batch = selectedBatch) => setProfile({ student, batch, openedOn: current });
+  // Main Students page: look the student up in their batch roster so the profile matches the batch views.
+  const openWorkspaceStudent = (s) => {
+    const batch = batches.find((b) => b.name === s.batch) || batches[0];
+    const rosterEntry = getBatchRoster(batch).find((r) => r.name === s.name);
+    openStudent(
+      rosterEntry || { id: s.id, name: s.name, program: s.program, batch: s.batch, progress: s.score, attendance: s.attendance, joined: '01 Oct 2026' },
+      batch
+    );
+  };
+
+  const editorOpen = editor && editor.openedOn === current;
+  const openDraft = (assignment, handlers) => {
+    const form = draftToForm(assignment, selectedBatch);
+    setEditor({ assignment, batch: selectedBatch, handlers, form, initial: form, error: '', published: false, openedOn: current });
+  };
+  const setEditorForm = (update) => setEditor((e) => ({ ...e, form: typeof update === 'function' ? update(e.form) : update, error: '' }));
+  const closeEditor = () => {
+    setDiscardOpen(false);
+    setEditor(null);
+  };
+  // Hands the edited draft back to the batch Assignments tab in the shape its save() expects.
+  const saveEditor = (status) => {
+    const { form, handlers, batch } = editor;
+    if (!form.title.trim()) return setEditor((e) => ({ ...e, error: 'Add a title for the assignment.' }));
+    if (status !== 'Draft') {
+      if (!form.instructionsText.trim()) return setEditor((e) => ({ ...e, error: 'Add instructions before publishing.' }));
+      if (!form.due) return setEditor((e) => ({ ...e, error: 'Pick a due date before publishing.' }));
+      if (!(Number(form.maxScore) > 0)) return setEditor((e) => ({ ...e, error: 'Enter a max score greater than 0.' }));
+    }
+    const payload = { id: form.id, title: form.title, description: form.instructionsText, subject: form.subject, type: form.type, due: form.due, time: form.time };
+    if (form.batchId !== batch.id) {
+      // Moved to another batch: it leaves this batch's list (demo data for other batches is regenerated).
+      handlers.remove(form.id);
+      notify(`“${form.title}” moved to ${batches.find((b) => b.id === form.batchId)?.name} (demo)`);
+    } else {
+      handlers.save(payload, status);
+    }
+    if (status === 'Draft') closeEditor();
+    else setEditor((e) => ({ ...e, published: true }));
+  };
+  const cancelEditor = () => (JSON.stringify(editor.form) === JSON.stringify(editor.initial) ? closeEditor() : setDiscardOpen(true));
+
+  let headerContent = current === 'batches' ? <BatchHeaderBar batch={selectedBatch} onSelectBatch={setBatchId} /> : null;
+  if (profileOpen) headerContent = <StudentProfileHeader student={profile.student} batch={profile.batch} onBack={closeProfile} />;
+  if (editorOpen) {
+    headerContent = editor.published ? null : (
+      <AssignmentEditorHeader title={editor.form.title} onPublish={() => saveEditor('Active')} onSaveDraft={() => saveEditor('Draft')} onCancel={cancelEditor} />
+    );
+  }
+  const overlayOpen = profileOpen || editorOpen;
+
   return (
-    <TutorLayout page={current} onNavigate={onNavigate} onSignOut={onSignOut}>
-      {current === 'dashboard' && <TutorDashboardPage {...shared} />}
-      {current === 'batches' && <TutorBatchesPage {...shared} />}
-      {current === 'students' && <TutorStudentsPage {...shared} />}
-      {current === 'schedule' && <TutorSchedulePage {...shared} />}
-      {current === 'assignments' && <TutorAssignmentsPage {...shared} />}
-      {current === 'settings' && <TutorSettingsPage {...shared} />}
+    <TutorLayout page={profileOpen ? 'students' : editorOpen ? 'assignments' : current} onNavigate={navigate} onSignOut={onSignOut} headerContent={headerContent}>
+      <div className={overlayOpen ? 'hidden' : ''}>
+        {current === 'dashboard' && <TutorDashboardPage {...shared} />}
+        {current === 'batches' && <TutorBatchesPage {...shared} batchId={batchId} onSelectBatch={setBatchId} onOpenStudent={openStudent} onEditDraft={openDraft} />}
+        {current === 'students' && <TutorStudentsPage {...shared} onOpenStudent={openWorkspaceStudent} />}
+        {current === 'schedule' && <TutorSchedulePage {...shared} />}
+        {current === 'assignments' && <TutorAssignmentsPage {...shared} />}
+        {current === 'settings' && <TutorSettingsPage {...shared} />}
+      </div>
+      {profileOpen && (
+        <TutorStudentProfilePage key={profile.student.id} student={profile.student} batch={profile.batch} onBack={closeProfile} notify={notify} />
+      )}
+
+      {editorOpen && (
+        <TutorAssignmentEditorPage
+          key={editor.assignment.id}
+          form={editor.form}
+          setForm={setEditorForm}
+          error={editor.error}
+          published={editor.published}
+          onPublish={() => saveEditor('Active')}
+          onSaveDraft={() => saveEditor('Draft')}
+          onCancel={cancelEditor}
+          onBack={closeEditor}
+          notify={notify}
+        />
+      )}
+      <DiscardChangesModal open={discardOpen} onKeep={() => setDiscardOpen(false)} onDiscard={closeEditor} />
 
       <CreateAssignmentModal open={modal === 'assignment'} onClose={closeModal} onDone={finish} />
       <ScheduleClassModal open={modal === 'class'} onClose={closeModal} onDone={finish} />

@@ -35,7 +35,7 @@ function formatToday() {
 
 function BannerIllustration() {
   return (
-    <svg viewBox="0 0 130 110" className="w-[118px] h-[100px]" aria-hidden="true">
+    <svg viewBox="0 0 130 110" className="w-[78px] h-[66px]" aria-hidden="true">
       <circle cx="10" cy="24" r="3" fill="#bfe1ff" />
       <path d="M14 10 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#d6ecff" />
       <circle cx="104" cy="22" r="5" fill="#e8f4ff" />
@@ -62,15 +62,15 @@ function BannerIllustration() {
 function StatTile({ icon: Icon, iconClass, value, label, highlight }) {
   return (
     <div
-      className={`rounded-2xl border p-3.5 sm:p-4 min-w-0 transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-12px_rgba(15,23,42,0.25)] ${
+      className={`rounded-lg border px-2.5 py-2 min-w-0 transition hover:-translate-y-px hover:shadow-[0_6px_16px_-12px_rgba(15,23,42,0.3)] ${
         highlight || 'bg-white border-[#e8eef6]'
       }`}
     >
-      <div className="flex items-center gap-2">
-        <Icon className={`w-5 h-5 shrink-0 ${iconClass}`} strokeWidth={2.2} />
-        <span className={`text-[24px] sm:text-[26px] font-semibold leading-none ${highlight ? iconClass : 'text-[#0f172a]'}`}>{value}</span>
+      <div className="flex items-center gap-1.5">
+        <Icon className={`w-4 h-4 shrink-0 ${iconClass}`} strokeWidth={2.2} />
+        <span className={`text-[19px] font-semibold leading-none ${highlight ? iconClass : 'text-[#0f172a]'}`}>{value}</span>
       </div>
-      <p className="mt-2.5 text-[11.5px] leading-tight text-[#475569]">{label}</p>
+      <p className="mt-1.5 text-[10.5px] leading-tight text-[#475569] truncate">{label}</p>
     </div>
   );
 }
@@ -78,8 +78,8 @@ function StatTile({ icon: Icon, iconClass, value, label, highlight }) {
 function OverviewGroup({ title, children, cols }) {
   return (
     <div className="min-w-0">
-      <p className="text-[12.5px] text-[#475569] mb-2.5">{title}</p>
-      <div className={`grid ${cols} gap-2.5`}>{children}</div>
+      <p className="text-[11.5px] text-[#475569] mb-1.5">{title}</p>
+      <div className={`grid ${cols} gap-2`}>{children}</div>
     </div>
   );
 }
@@ -87,9 +87,9 @@ function OverviewGroup({ title, children, cols }) {
 function LiveClassCard({ cls, onAction }) {
   const live = cls.status === 'live';
   return (
-    <Card className={`relative overflow-hidden p-4 sm:p-5 flex flex-col ${live ? 'border-l-[3px] border-l-[#ef4444]' : 'border-l-[3px] border-l-[#0a66d8]'}`}>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-[18px] sm:text-[19px] font-medium text-[#0f172a]">{cls.time}</p>
+    <Card className={`relative overflow-hidden p-3.5 flex flex-col border-l-[3px] ${live ? 'border-l-[#ef4444]' : 'border-l-[#0a66d8]'}`}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[15px] font-semibold text-[#0f172a]">{cls.time}</p>
         {live ? (
           <Badge tone="live">
             <span className="w-1.5 h-1.5 rounded-full bg-[#ef4444] animate-pulse" /> Live
@@ -98,23 +98,23 @@ function LiveClassCard({ cls, onAction }) {
           <Badge tone="upcoming">Upcoming</Badge>
         )}
       </div>
-      <p className="mt-3 text-[15px] text-[#0f172a]">{cls.title}</p>
-      <p className="mt-2 text-[12.5px] font-medium text-[#0a66d8]">{cls.batch}</p>
-      <div className="mt-2.5 flex items-center gap-2.5">
-        <InitialsAvatar name={cls.instructor.name} size="w-8 h-8" text="text-[11px]" />
+      <p className="mt-1 text-[13.5px] text-[#0f172a]">{cls.title}</p>
+      <p className="mt-0.5 text-[11.5px] font-medium text-[#0a66d8]">{cls.batch}</p>
+      <div className="mt-2 flex items-center gap-2">
+        <InitialsAvatar name={cls.instructor.name} size="w-7 h-7" text="text-[10px]" />
         <div className="min-w-0">
-          <p className="text-[12.5px] text-[#0f172a]">{cls.instructor.name}</p>
+          <p className="text-[12px] text-[#0f172a] leading-tight">{cls.instructor.name}</p>
           <p className="text-[10.5px] text-[#64748b]">{cls.slot}</p>
         </div>
       </div>
-      <div className="mt-auto pt-4 flex items-end justify-between gap-3">
-        <p className={`text-[11px] font-medium ${live ? 'text-[#dc2626]' : 'text-[#0a66d8]'}`}>
+      <div className="mt-auto pt-2.5 flex items-center justify-between gap-2">
+        <p className={`text-[10.5px] font-medium ${live ? 'text-[#dc2626]' : 'text-[#0a66d8]'}`}>
           {live ? `${cls.joined} of ${cls.capacity} students joined` : `${cls.scheduled} students scheduled`}
         </p>
         <button
           type="button"
           onClick={() => onAction(cls)}
-          className={`h-9 px-4 rounded-xl text-white text-[14px] font-medium shrink-0 transition active:scale-[0.97] cursor-pointer ${
+          className={`h-8 px-3 rounded-lg text-white text-[12.5px] font-medium shrink-0 transition active:scale-[0.97] cursor-pointer ${
             live ? 'bg-[#ef4444] hover:bg-[#dc2626]' : 'bg-[#0a66d8] hover:bg-[#0858bd]'
           }`}
         >
@@ -128,28 +128,39 @@ function LiveClassCard({ cls, onAction }) {
 function BatchCard({ batch, onView }) {
   const roster = students.filter((s) => s.batch === batch.name).map((s) => s.name);
   return (
-    <Card className="p-4 sm:p-5 hover:shadow-[0_10px_28px_-16px_rgba(15,23,42,0.3)] transition">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <span className="w-11 h-11 rounded-xl bg-[#eaf3ff] flex items-center justify-center shrink-0">
-            <GraduationCap className="w-6 h-6 text-[#2f7de1]" />
+    <Card className="p-3.5 hover:shadow-[0_8px_22px_-16px_rgba(15,23,42,0.3)] transition">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-9 h-9 rounded-lg bg-[#eaf3ff] flex items-center justify-center shrink-0">
+            <GraduationCap className="w-5 h-5 text-[#2f7de1]" />
           </span>
           <div className="min-w-0">
-            <p className="text-[10.5px] font-medium text-[#334155]">{batch.program}</p>
-            <p className="text-[18px] font-medium text-[#0f172a] mt-0.5">{batch.name}</p>
+            <p className="text-[10px] font-medium text-[#64748b]">{batch.program}</p>
+            <p className="text-[15px] font-semibold text-[#0f172a] leading-tight">{batch.name}</p>
           </div>
         </div>
-        <div className="flex flex-col items-center">
-          <ProgressRing value={batch.progress} size={46} />
-          <span className="text-[10.5px] text-[#475569] mt-1">Progress</span>
-        </div>
+        <ProgressRing value={batch.progress} />
       </div>
-      <div className="mt-4 flex items-center justify-between gap-3 flex-wrap">
+      <div className="mt-2.5 flex items-center justify-between gap-2">
         <AvatarStack names={roster.length ? roster : ['A B', 'C D', 'E F']} extra={`${batch.students} students`} />
         <LinkButton icon={ArrowRight} onClick={() => onView(batch)}>
           View batch
         </LinkButton>
       </div>
+    </Card>
+  );
+}
+
+function SpotlightRow({ name, eyebrow, eyebrowClass, detail, trailing }) {
+  return (
+    <Card className="px-3 py-2.5 flex items-center gap-2.5">
+      <InitialsAvatar name={name} size="w-9 h-9" text="text-[12px]" />
+      <div className="min-w-0 flex-1">
+        <p className={`text-[10px] ${eyebrowClass}`}>{eyebrow}</p>
+        <p className="text-[13.5px] font-semibold text-[#0f172a] truncate leading-tight">{name}</p>
+        <p className="text-[10.5px] text-[#475569] truncate">{detail}</p>
+      </div>
+      {trailing}
     </Card>
   );
 }
@@ -161,43 +172,43 @@ export default function TutorDashboardPage({ onNavigate, onCreateAssignment, onS
   const attentionStudent = students.find((s) => s.name === spotlight.attention.name);
 
   return (
-    <div>
+    <div className="space-y-5">
       {/* Welcome */}
-      <section className="mb-6 sm:mb-7">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-[#475569]">{formatToday()}</p>
-        <h2 className="mt-2 text-[28px] sm:text-[32px] font-semibold tracking-[-0.02em] text-[#0f172a]">
+      <section>
+        <p className="text-[10px] font-medium uppercase tracking-wide text-[#64748b]">{formatToday()}</p>
+        <h2 className="mt-0.5 text-[21px] sm:text-[23px] font-semibold leading-tight tracking-[-0.02em] text-[#0f172a]">
           Hello, {tutorProfile.firstName} <span role="img" aria-label="waving hand">👋</span>
         </h2>
-        <p className="mt-2 text-[14px] text-[#475569]">Here is what&apos;s happening across your classes today.</p>
+        <p className="mt-0.5 text-[12.5px] text-[#475569]">Here is what&apos;s happening across your classes today.</p>
       </section>
 
       {/* Weekly banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0b5fd0] via-[#1670e0] to-[#1f86ef] text-white px-5 sm:px-6 py-6 mb-8 sm:mb-9 shadow-[0_18px_40px_-24px_rgba(11,95,208,0.8)]">
-        <div className="absolute -right-16 -bottom-24 w-72 h-72 rounded-full bg-white/8" />
-        <div className="absolute right-40 -top-20 w-56 h-56 rounded-full bg-white/5" />
-        <div className="relative flex flex-col md:flex-row md:items-center gap-5">
+      <section className="relative overflow-hidden rounded-xl bg-gradient-to-r from-[#0b5fd0] via-[#1670e0] to-[#1f86ef] text-white px-4 sm:px-5 py-3.5 shadow-[0_12px_30px_-22px_rgba(11,95,208,0.8)]">
+        <div className="absolute -right-16 -bottom-24 w-60 h-60 rounded-full bg-white/8" />
+        <div className="absolute right-40 -top-20 w-44 h-44 rounded-full bg-white/5" />
+        <div className="relative flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="flex-1 min-w-0">
-            <p className="text-[10.5px] font-semibold text-white/90">NEW · Latest app update</p>
-            <h3 className="mt-2 text-[22px] sm:text-[24px] font-semibold">Your week, at a glance</h3>
-            <p className="mt-2 text-[13px] text-white/90">Review your batch&apos;s attendance in one clear weekly register.</p>
+            <p className="text-[9.5px] font-semibold text-white/90">NEW · Latest app update</p>
+            <h3 className="mt-0.5 text-[17px] font-semibold">Your week, at a glance</h3>
+            <p className="mt-0.5 text-[12px] text-white/90">Review your batch&apos;s attendance in one clear weekly register.</p>
           </div>
-          <div className="hidden sm:block shrink-0">
+          <div className="hidden md:block shrink-0">
             <BannerIllustration />
           </div>
           <button
             type="button"
             onClick={() => onNavigate('schedule')}
-            className="shrink-0 inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-white text-[#0a66d8] text-[13.5px] font-semibold hover:bg-[#f0f6ff] active:scale-[0.98] transition cursor-pointer md:min-w-[222px]"
+            className="shrink-0 self-start sm:self-auto inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-white text-[#0a66d8] text-[12.5px] font-semibold hover:bg-[#f0f6ff] active:scale-[0.98] transition cursor-pointer"
           >
-            View weekly report <ArrowRight className="w-4 h-4" />
+            View weekly report <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </section>
 
       {/* Learning overview */}
-      <section className="mb-10 sm:mb-12">
-        <h2 className="text-[19px] sm:text-[20px] font-semibold text-[#0f172a] mb-3.5">Learning overview</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[3fr_3fr_2fr] gap-5 sm:gap-x-6 xl:gap-10">
+      <section>
+        <h2 className="text-[15px] sm:text-[16px] font-semibold text-[#0f172a] mb-2">Learning overview</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[3fr_3fr_2fr] gap-3 sm:gap-x-5">
           <OverviewGroup title="Student overview" cols="grid-cols-3">
             <StatTile icon={UserRound} iconClass="text-[#2f7de1]" value={st.total} label="Total students" highlight="bg-[#eef5ff] border-[#dcebff]" />
             <StatTile icon={BadgeCheck} iconClass="text-[#16a34a]" value={st.finished} label="Finished" />
@@ -216,14 +227,14 @@ export default function TutorDashboardPage({ onNavigate, onCreateAssignment, onS
       </section>
 
       {/* Main two-column area */}
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_345px] gap-x-8 gap-y-10">
-        <div className="min-w-0 space-y-10">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_330px] gap-x-5 gap-y-5">
+        <div className="min-w-0 space-y-5">
           <section>
             <SectionHeader
               title="Today’s live classes"
               action={<LinkButton onClick={() => onNavigate('schedule')}>See all →</LinkButton>}
             />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-7">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {todaysClasses.map((cls) => (
                 <LiveClassCard
                   key={cls.id}
@@ -238,7 +249,7 @@ export default function TutorDashboardPage({ onNavigate, onCreateAssignment, onS
 
           <section>
             <SectionHeader title="My batches" action={<LinkButton onClick={() => onNavigate('batches')}>See all →</LinkButton>} />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {myBatches.map((b) => (
                 <BatchCard key={b.id} batch={b} onView={() => onNavigate('batches')} />
               ))}
@@ -246,36 +257,38 @@ export default function TutorDashboardPage({ onNavigate, onCreateAssignment, onS
           </section>
         </div>
 
-        <aside className="min-w-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-x-6 gap-y-10 content-start">
+        <aside className="min-w-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-x-5 gap-y-5 content-start">
           <section>
-            <h2 className="text-[19px] sm:text-[20px] font-semibold text-[#0f172a] mb-3.5">Create something</h2>
-            <div className="flex flex-wrap gap-3">
+            <h2 className="text-[15px] sm:text-[16px] font-semibold text-[#0f172a] mb-2.5">Create something</h2>
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={onCreateAssignment}
-                className="inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-[#0a66d8] text-white text-[14.5px] font-medium hover:bg-[#0858bd] active:scale-[0.98] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0a66d8] text-white text-[13px] font-medium hover:bg-[#0858bd] active:scale-[0.98] transition cursor-pointer"
               >
-                <Plus className="w-4.5 h-4.5" /> Assignment
+                <Plus className="w-4 h-4" /> Assignment
               </button>
               <button
                 type="button"
                 onClick={onScheduleClass}
-                className="inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-white border border-[#cfe0f6] text-[#0a66d8] text-[14.5px] font-medium hover:bg-[#f2f7fe] active:scale-[0.98] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white border border-[#cfe0f6] text-[#0a66d8] text-[13px] font-medium hover:bg-[#f2f7fe] active:scale-[0.98] transition cursor-pointer"
               >
-                <Play className="w-4 h-4" /> Live class
+                <Play className="w-3.5 h-3.5" /> Live class
               </button>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('assignments')}
-              className="group mt-7 w-full flex items-center gap-3.5 p-4 rounded-2xl bg-white border border-[#e8eef6] text-left hover:border-[#bcd5f3] hover:shadow-[0_8px_24px_-16px_rgba(15,23,42,0.35)] transition cursor-pointer"
+              className="group mt-3 w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white border border-[#e8eef6] text-left hover:border-[#bcd5f3] hover:shadow-[0_6px_18px_-14px_rgba(15,23,42,0.35)] transition cursor-pointer"
             >
-              <FileText className="w-6 h-6 text-[#f97316] shrink-0" strokeWidth={1.8} />
-              <span className="flex-1 min-w-0">
-                <span className="block text-[15.5px] font-medium text-[#0f172a]">{submissionsSummary.toReview} submissions to review</span>
-                <span className="block text-[11.5px] text-[#475569] mt-0.5">{submissionsSummary.overdue} are overdue · Let&apos;s catch up</span>
+              <span className="w-8 h-8 rounded-lg bg-[#fff4eb] flex items-center justify-center shrink-0">
+                <FileText className="w-4 h-4 text-[#f97316]" />
               </span>
-              <ArrowRight className="w-5 h-5 text-[#334155] group-hover:translate-x-0.5 transition" />
+              <span className="flex-1 min-w-0">
+                <span className="block text-[13.5px] font-semibold text-[#0f172a] leading-tight">{submissionsSummary.toReview} submissions to review</span>
+                <span className="block text-[10.5px] text-[#475569] mt-0.5">{submissionsSummary.overdue} are overdue · Let&apos;s catch up</span>
+              </span>
+              <ArrowRight className="w-4 h-4 text-[#334155] group-hover:translate-x-0.5 transition" />
             </button>
           </section>
 
@@ -285,25 +298,21 @@ export default function TutorDashboardPage({ onNavigate, onCreateAssignment, onS
               subtitle="This month · Within each student’s batch"
               action={<LinkButton onClick={() => onNavigate('students')}>View students</LinkButton>}
             />
-            <div className="space-y-3">
-              <Card className="p-4 flex items-center gap-3.5">
-                <InitialsAvatar name={topStudent?.name || spotlight.top.name} size="w-11 h-11" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10.5px] text-[#475569]">Top performer</p>
-                  <p className="text-[16px] font-medium text-[#0f172a] truncate">{spotlight.top.name}</p>
-                  <p className="text-[10.5px] text-[#475569] truncate">{spotlight.top.detail}</p>
-                </div>
-                <span className="text-[13px] font-semibold text-[#16a34a]">{spotlight.top.value}</span>
-              </Card>
-              <Card className="p-4 flex items-center gap-3.5">
-                <InitialsAvatar name={attentionStudent?.name || spotlight.attention.name} size="w-11 h-11" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10.5px] font-medium text-[#dc2626]">Needs attention</p>
-                  <p className="text-[16px] font-medium text-[#0f172a] truncate">{spotlight.attention.name}</p>
-                  <p className="text-[10.5px] text-[#475569] truncate">{spotlight.attention.detail}</p>
-                </div>
-                <LinkButton onClick={() => onNavigate('students')}>Review</LinkButton>
-              </Card>
+            <div className="space-y-2">
+              <SpotlightRow
+                name={topStudent?.name || spotlight.top.name}
+                eyebrow="Top performer"
+                eyebrowClass="text-[#475569]"
+                detail={spotlight.top.detail}
+                trailing={<span className="text-[12.5px] font-semibold text-[#16a34a]">{spotlight.top.value}</span>}
+              />
+              <SpotlightRow
+                name={attentionStudent?.name || spotlight.attention.name}
+                eyebrow="Needs attention"
+                eyebrowClass="font-medium text-[#dc2626]"
+                detail={spotlight.attention.detail}
+                trailing={<LinkButton onClick={() => onNavigate('students')}>Review</LinkButton>}
+              />
             </div>
           </section>
         </aside>

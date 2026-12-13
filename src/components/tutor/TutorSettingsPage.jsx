@@ -6,10 +6,10 @@ import { Card, PageHeading, PrimaryButton, SecondaryButton, Field, inputClass } 
 
 function Toggle({ checked, onChange, label, description }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-3.5">
-      <div>
-        <p className="text-[14px] font-medium text-[#0f172a]">{label}</p>
-        <p className="text-[12.5px] text-[#64748b] mt-0.5">{description}</p>
+    <div className="flex items-center justify-between gap-3 py-2">
+      <div className="min-w-0">
+        <p className="text-[12.5px] font-medium text-[#0f172a] leading-tight">{label}</p>
+        <p className="text-[11px] text-[#64748b]">{description}</p>
       </div>
       <button
         type="button"
@@ -17,9 +17,9 @@ function Toggle({ checked, onChange, label, description }) {
         aria-checked={checked}
         aria-label={label}
         onClick={() => onChange(!checked)}
-        className={`relative w-11 h-6 rounded-full shrink-0 transition cursor-pointer ${checked ? 'bg-[#0a66d8]' : 'bg-[#cbd5e1]'}`}
+        className={`relative w-8 h-[18px] rounded-full shrink-0 transition cursor-pointer ${checked ? 'bg-[#0a66d8]' : 'bg-[#cbd5e1]'}`}
       >
-        <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : ''}`} />
+        <span className={`absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-3.5' : ''}`} />
       </button>
     </div>
   );
@@ -27,13 +27,13 @@ function Toggle({ checked, onChange, label, description }) {
 
 function SectionTitle({ icon: Icon, title, description }) {
   return (
-    <div className="flex items-start gap-3 mb-4">
-      <span className="w-9 h-9 rounded-xl bg-[#e8f1fd] flex items-center justify-center shrink-0">
-        <Icon className="w-4.5 h-4.5 text-[#0a66d8]" />
+    <div className="flex items-center gap-2.5 mb-3">
+      <span className="w-7 h-7 rounded-lg bg-[#e8f1fd] flex items-center justify-center shrink-0">
+        <Icon className="w-3.5 h-3.5 text-[#0a66d8]" />
       </span>
       <div>
-        <h2 className="text-[16px] font-semibold text-[#0f172a]">{title}</h2>
-        <p className="text-[12.5px] text-[#64748b]">{description}</p>
+        <h2 className="text-[14px] font-semibold text-[#0f172a] leading-tight">{title}</h2>
+        <p className="text-[11px] text-[#64748b]">{description}</p>
       </div>
     </div>
   );
@@ -77,20 +77,20 @@ export default function TutorSettingsPage({ notify }) {
         }
       />
 
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-5">
-        <Card className="p-5 sm:p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 max-w-[1080px]">
+        <Card className="p-4">
           <SectionTitle icon={UserRound} title="Profile" description="How you appear to students and batches" />
-          <div className="flex items-center gap-4 mb-6">
-            <img src={tutorAvatar} alt="" className="w-16 h-16 rounded-full object-cover bg-[#e8f1fd]" />
-            <div>
-              <p className="text-[15px] font-semibold text-[#0f172a]">{profile.name}</p>
-              <p className="text-[12.5px] text-[#64748b]">{profile.role}</p>
-              <button type="button" onClick={() => notify('Photo upload is not available in this demo')} className="mt-1.5 text-[12.5px] font-medium text-[#0a66d8] hover:underline cursor-pointer">
+          <div className="flex items-center gap-3 mb-3.5">
+            <img src={tutorAvatar} alt="" className="w-11 h-11 rounded-full object-cover bg-[#e8f1fd]" />
+            <div className="min-w-0">
+              <p className="text-[13.5px] font-semibold text-[#0f172a] leading-tight">{profile.name}</p>
+              <p className="text-[11.5px] text-[#64748b]">{profile.role}</p>
+              <button type="button" onClick={() => notify('Photo upload is not available in this demo')} className="text-[11.5px] font-medium text-[#0a66d8] hover:underline cursor-pointer">
                 Change photo
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3">
             <Field label="Full name"><input className={inputClass} value={profile.name} onChange={set('name')} /></Field>
             <Field label="Title"><input className={inputClass} value={profile.role} onChange={set('role')} /></Field>
             <Field label="Email"><input type="email" className={inputClass} value={profile.email} onChange={set('email')} /></Field>
@@ -98,19 +98,19 @@ export default function TutorSettingsPage({ notify }) {
           </div>
         </Card>
 
-        <div className="space-y-5">
-          <Card className="p-5 sm:p-6">
-            <SectionTitle icon={BellRing} title="Notifications" description="Choose what you want to hear about" />
-            <div className="divide-y divide-[#f1f5f9]">
-              <Toggle label="Class reminders" description="15 minutes before each live class" checked={prefs.classReminders} onChange={toggle('classReminders')} />
-              <Toggle label="New submissions" description="When students submit assignments" checked={prefs.submissions} onChange={toggle('submissions')} />
-              <Toggle label="Weekly report" description="Attendance register every Friday" checked={prefs.weeklyReport} onChange={toggle('weeklyReport')} />
-              <Toggle label="At-risk student alerts" description="When a student falls below 65%" checked={prefs.studentAlerts} onChange={toggle('studentAlerts')} />
-            </div>
-          </Card>
+        <Card className="p-4">
+          <SectionTitle icon={BellRing} title="Notifications" description="Choose what you want to hear about" />
+          <div className="divide-y divide-[#f1f5f9]">
+            <Toggle label="Class reminders" description="15 minutes before each live class" checked={prefs.classReminders} onChange={toggle('classReminders')} />
+            <Toggle label="New submissions" description="When students submit assignments" checked={prefs.submissions} onChange={toggle('submissions')} />
+            <Toggle label="Weekly report" description="Attendance register every Friday" checked={prefs.weeklyReport} onChange={toggle('weeklyReport')} />
+            <Toggle label="At-risk student alerts" description="When a student falls below 65%" checked={prefs.studentAlerts} onChange={toggle('studentAlerts')} />
+          </div>
+        </Card>
 
-          <Card className="p-5 sm:p-6">
-            <SectionTitle icon={SlidersHorizontal} title="Teaching preferences" description="Defaults for new sessions" />
+        <Card className="p-4 lg:col-span-2">
+          <SectionTitle icon={SlidersHorizontal} title="Teaching preferences" description="Defaults for new sessions" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3">
             <Field label="Time zone">
               <select className={`${inputClass} cursor-pointer`} value={timezone} onChange={(e) => setTimezone(e.target.value)}>
                 <option>India Standard Time (IST)</option>
@@ -126,8 +126,8 @@ export default function TutorSettingsPage({ notify }) {
                 <option>90 minutes</option>
               </select>
             </Field>
-          </Card>
-        </div>
+          </div>
+        </Card>
       </div>
     </form>
   );
