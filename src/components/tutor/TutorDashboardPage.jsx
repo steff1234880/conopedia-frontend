@@ -165,7 +165,7 @@ function SpotlightRow({ name, eyebrow, eyebrowClass, detail, trailing }) {
   );
 }
 
-export default function TutorDashboardPage({ onNavigate, onCreateAssignment, onScheduleClass, notify }) {
+export default function TutorDashboardPage({ onNavigate, onOpenWeeklyReport, onCreateAssignment, onScheduleClass, notify }) {
   const { students: st, batches: bt, sessions } = learningOverview;
   const myBatches = batches.filter((b) => b.status === 'In progress').slice(0, 2);
   const topStudent = students.find((s) => s.name === spotlight.top.name);
@@ -197,7 +197,7 @@ export default function TutorDashboardPage({ onNavigate, onCreateAssignment, onS
           </div>
           <button
             type="button"
-            onClick={() => onNavigate('schedule')}
+            onClick={onOpenWeeklyReport}
             className="shrink-0 self-start sm:self-auto inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-white text-[#0a66d8] text-[12.5px] font-semibold hover:bg-[#f0f6ff] active:scale-[0.98] transition cursor-pointer"
           >
             View weekly report <ArrowRight className="w-3.5 h-3.5" />

@@ -10,6 +10,8 @@ import { BatchHeaderBar } from './TutorBatchHeader';
 import TutorStudentProfilePage, { StudentProfileHeader } from './TutorStudentProfilePage';
 import TutorAssignmentEditorPage, { AssignmentEditorHeader, DiscardChangesModal } from './TutorAssignmentEditorPage';
 import TutorAttendancePage, { AttendanceHeader } from './TutorAttendance';
+import TutorWeeklyReportPage, { WeeklyReportHeader } from './TutorWeeklyReportPage';
+import { defaultReportWeek } from './weeklyReport';
 import { Modal, Field, inputClass, PrimaryButton, SecondaryButton, Toast } from './TutorUI';
 import { batches, TUTOR_PAGES, getBatchRoster, draftToForm } from './tutorMockData';
 import { ATTENDANCE_TODAY, addDays, weekStart, getAttendance, saveAttendance, dateParts } from './attendanceStore';
@@ -131,11 +133,14 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
   const [profilePage, setProfilePage] = useState(current);
   // Attendance workflow: opened from Batches → Overview → Mark attendance (same overlay approach).
   const [attendance, setAttendance] = useState(null);
+  // Weekly report: opened from Dashboard → "View weekly report" (same overlay approach).
+  const [report, setReport] = useState(null);
   if (profilePage !== current) {
     setProfilePage(current);
     setProfile(null);
     setEditor(null);
     setAttendance(null);
+    setReport(null);
   }
   const profileOpen = profile && profile.openedOn === current;
   const closeProfile = () => setProfile(null);
@@ -143,7 +148,19 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
     setProfile(null);
     setEditor(null);
     setAttendance(null);
+    setReport(null);
     onNavigate(p);
+  };
+
+  const reportOpen = report && report.openedOn === current;
+  const openReport = () => {
+    setReport({ week: defaultReportWeek(), openedOn: current });
+    window.scrollTo({ top: 0 });
+  };
+  const closeReport = () => setReport(null);
+  const openReportBatch = (id) => {
+    setBatchId(id);
+    navigate('batches');
   };
 
   const attendanceOpen = attendance && attendance.openedOn === current;
@@ -234,7 +251,8 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
   } else if (attendanceOpen) {
     headerContent = <AttendanceHeader flow={attendance} actions={attendanceActions} />;
   }
-  const overlayOpen = profileOpen || editorOpen || attendanceOpen;
+  if (reportOpen) headerContent = <WeeklyReportHeader week={report.week} onBack={closeReport} />;
+  const overlayOpen = profileOpen || editorOpen || attendanceOpen || reportOpen;
 
   return (
     <TutorLayout
@@ -245,7 +263,7 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
       headerContent={headerContent}
     >
       <div className={overlayOpen ? 'hidden' : ''}>
-        {current === 'dashboard' && <TutorDashboardPage {...shared} />}
+        {current === 'dashboard' && <TutorDashboardPage {...shared} onOpenWeeklyReport={openReport} />}
         {current === 'batches' && (
           <TutorBatchesPage {...shared} batchId={batchId} onSelectBatch={setBatchId} onOpenStudent={openStudent} onEditDraft={openDraft} onMarkAttendance={openAttendance} />
         )}
@@ -259,6 +277,15 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
       )}
 
       {attendanceOpen && <TutorAttendancePage flow={attendance} actions={attendanceActions} />}
+      {reportOpen && (
+        <TutorWeeklyReportPage
+          week={report.week}
+          onChangeWeek={(week) => setReport((r) => ({ ...r, week }))}
+          onBack={closeReport}
+          onOpenBatch={openReportBatch}
+          onNavigate={navigate}
+        />
+      )}
 
       {editorOpen && (
         <TutorAssignmentEditorPage
