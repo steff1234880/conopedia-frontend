@@ -267,7 +267,7 @@ function ProfileMenu({ onNavigate, onSignOut }) {
   );
 }
 
-export default function TutorLayout({ page, onNavigate, onSignOut, headerContent = null, children }) {
+export default function TutorLayout({ page, title, onNavigate, onSignOut, headerContent = null, children }) {
   // Optional page-specific header (desktop only); replaces the title and search at lg+.
   const lgHide = headerContent ? 'lg:hidden' : '';
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -315,8 +315,8 @@ export default function TutorLayout({ page, onNavigate, onSignOut, headerContent
               <Menu className="w-5 h-5" />
             </button>
             {headerContent && <div className="hidden lg:flex items-center flex-1 min-w-0">{headerContent}</div>}
-            <h1 className={`hidden sm:block text-[17px] font-semibold tracking-[-0.01em] text-[#0f172a] shrink-0 ${lgHide}`}>
-              {PAGE_TITLES[page]}
+            <h1 className={`hidden sm:block text-[17px] font-semibold tracking-[-0.01em] text-[#0f172a] truncate min-w-0 ${lgHide}`}>
+              {title || PAGE_TITLES[page]}
             </h1>
             <img src={canopediaWordmark} alt="Canopedia" className="sm:hidden h-5 w-auto object-contain" />
 

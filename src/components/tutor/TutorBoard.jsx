@@ -12,7 +12,7 @@ import TutorAssignmentEditorPage, { AssignmentEditorHeader, DiscardChangesModal 
 import TutorAttendancePage, { AttendanceHeader } from './TutorAttendance';
 import { Modal, Field, inputClass, PrimaryButton, SecondaryButton, Toast } from './TutorUI';
 import { batches, TUTOR_PAGES, getBatchRoster, draftToForm } from './tutorMockData';
-import { ATTENDANCE_TODAY, addDays, weekStart, getAttendance, saveAttendance } from './attendanceStore';
+import { ATTENDANCE_TODAY, addDays, weekStart, getAttendance, saveAttendance, dateParts } from './attendanceStore';
 
 /**
  * Canopedia Tutor Board — UI only.
@@ -148,25 +148,28 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
 
   const attendanceOpen = attendance && attendance.openedOn === current;
   const patchAttendance = (patch) => setAttendance((f) => ({ ...f, ...(typeof patch === 'function' ? patch(f) : patch) }));
+  const allPresent = (batch) => Object.fromEntries(getBatchRoster(batch).map((s) => [s.id, 'present']));
+  // A date opens with its saved record, or with everyone Present when nothing is recorded yet;
+  // `initial` is what "Reset statuses" returns to.
+  const loadDate = (batch, date) => {
+    const statuses = getAttendance(batch, date) || allPresent(batch);
+    return { date, statuses, initial: statuses };
+  };
   const openAttendance = (batch = selectedBatch) =>
-    setAttendance({ batch, view: 'mark', date: ATTENDANCE_TODAY, statuses: getAttendance(batch, ATTENDANCE_TODAY) || {}, week: weekStart(ATTENDANCE_TODAY), savedDate: null, version: 0, openedOn: current });
+    setAttendance({ batch, view: 'mark', ...loadDate(batch, ATTENDANCE_TODAY), week: weekStart(ATTENDANCE_TODAY), savedDate: null, version: 0, openedOn: current });
   const attendanceActions = {
     setStatus: (id, status) => patchAttendance((f) => ({ statuses: { ...f.statuses, [id]: status } })),
-    markAll: () => patchAttendance((f) => ({ statuses: Object.fromEntries(getBatchRoster(f.batch).map((s) => [s.id, 'present'])) })),
-    reset: () => patchAttendance({ statuses: {} }),
-    changeDate: (step) => patchAttendance((f) => {
-      const date = addDays(f.date, step);
-      return { date, statuses: getAttendance(f.batch, date) || {} };
-    }),
+    markAll: () => patchAttendance((f) => ({ statuses: allPresent(f.batch) })),
+    reset: () => patchAttendance((f) => ({ statuses: f.initial })),
+    changeDate: (step) => patchAttendance((f) => loadDate(f.batch, addDays(f.date, step))),
     save: () => {
       const { batch, date, statuses } = attendance;
-      const missing = getBatchRoster(batch).filter((s) => !statuses[s.id]).length;
-      if (missing) return notify(`Mark all students before saving · ${missing} not marked`);
-      saveAttendance(batch, date, statuses);
+      // Anyone left without a status is recorded as Present, so saving always completes.
+      saveAttendance(batch, date, { ...allPresent(batch), ...statuses });
       patchAttendance((f) => ({ view: 'saved', savedDate: date, version: f.version + 1 }));
       window.scrollTo({ top: 0 });
     },
-    edit: () => patchAttendance((f) => ({ view: 'mark', date: f.savedDate, statuses: getAttendance(f.batch, f.savedDate) || {} })),
+    edit: () => patchAttendance((f) => ({ view: 'mark', ...loadDate(f.batch, f.savedDate) })),
     openWeekly: () => patchAttendance((f) => ({ view: 'weekly', week: weekStart(f.date) })),
     changeWeek: (step) => patchAttendance((f) => ({ week: addDays(f.week, step * 7) })),
     backToMark: () => patchAttendance({ view: 'mark' }),
@@ -222,11 +225,25 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
       <AssignmentEditorHeader title={editor.form.title} onPublish={() => saveEditor('Active')} onSaveDraft={() => saveEditor('Draft')} onCancel={cancelEditor} />
     );
   }
-  if (attendanceOpen) headerContent = <AttendanceHeader flow={attendance} actions={attendanceActions} />;
+  // Saved confirmation keeps the standard header (title + search), per design; the other attendance views use their own bar.
+  let headerTitle;
+  if (attendanceOpen && attendance.view === 'saved') {
+    const d = dateParts(attendance.savedDate);
+    headerTitle = `${attendance.batch.name} · Attendance saved · ${d.day} ${d.monthShort}`;
+    headerContent = null;
+  } else if (attendanceOpen) {
+    headerContent = <AttendanceHeader flow={attendance} actions={attendanceActions} />;
+  }
   const overlayOpen = profileOpen || editorOpen || attendanceOpen;
 
   return (
-    <TutorLayout page={profileOpen ? 'students' : editorOpen ? 'assignments' : current} onNavigate={navigate} onSignOut={onSignOut} headerContent={headerContent}>
+    <TutorLayout
+      page={profileOpen ? 'students' : editorOpen ? 'assignments' : current}
+      title={headerTitle}
+      onNavigate={navigate}
+      onSignOut={onSignOut}
+      headerContent={headerContent}
+    >
       <div className={overlayOpen ? 'hidden' : ''}>
         {current === 'dashboard' && <TutorDashboardPage {...shared} />}
         {current === 'batches' && (

@@ -136,7 +136,8 @@ export function AttendanceHeader({ flow, actions }) {
 /** Same header content as a card on tablet / mobile, where the top bar has no room. */
 function MobileHeaderCard({ flow, actions }) {
   return (
-    <div className="lg:hidden bg-white rounded-xl border border-[#e8eef6] px-3.5 py-3 mb-3">
+    // The saved title lives in the standard header from sm up, so the card is only needed on phones there.
+    <div className={`${flow.view === 'saved' ? 'sm:hidden' : 'lg:hidden'} bg-white rounded-xl border border-[#e8eef6] px-3.5 py-3 mb-3`}>
       {flow.view === 'weekly' && <WeeklyTitle flow={flow} onBack={actions.backToMark} />}
       {flow.view === 'saved' && <SavedTitle flow={flow} />}
       {flow.view === 'mark' && (
