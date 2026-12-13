@@ -32,7 +32,7 @@ const PAGE_TITLES = {
   students: 'Students',
   schedule: 'Schedule',
   assignments: 'Assignments',
-  settings: 'Settings',
+  settings: 'Profile & settings',
 };
 
 function Brand() {
@@ -270,6 +270,8 @@ function ProfileMenu({ onNavigate, onSignOut }) {
 export default function TutorLayout({ page, title, onNavigate, onSignOut, headerContent = null, children }) {
   // Optional page-specific header (desktop only); replaces the title and search at lg+.
   const lgHide = headerContent ? 'lg:hidden' : '';
+  // Profile & settings has no search bar (per design).
+  const showSearch = page !== 'settings';
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const go = (key) => {
@@ -321,11 +323,11 @@ export default function TutorLayout({ page, title, onNavigate, onSignOut, header
             <img src={canopediaWordmark} alt="Canopedia" className="sm:hidden h-5 w-auto object-contain" />
 
             <div className={`flex-1 ${lgHide}`} />
-            <SearchBox onNavigate={go} className={`hidden md:block w-full max-w-[320px] ${lgHide}`} />
+            {showSearch && <SearchBox onNavigate={go} className={`hidden md:block w-full max-w-[320px] ${lgHide}`} />}
             <NotificationsButton />
             <ProfileMenu onNavigate={go} onSignOut={onSignOut} />
           </div>
-          <div className="md:hidden px-4 pb-2.5">
+          <div className={`md:hidden px-4 pb-2.5 ${showSearch ? '' : 'hidden'}`}>
             <SearchBox onNavigate={go} />
           </div>
         </header>
