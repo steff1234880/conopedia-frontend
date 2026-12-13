@@ -6,10 +6,41 @@ import { Card, PageHeading, PrimaryButton, FilterChips, Badge, ProgressBar, Empt
 const FILTERS = ['All', 'Active', 'Overdue', 'Draft', 'Closed'];
 const TONE = { Active: 'upcoming', Overdue: 'live', Draft: 'neutral', Closed: 'completed' };
 
-export default function TutorAssignmentsPage({ onCreateAssignment, notify }) {
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const isoToDue = (iso) => {
+  const [y, m, d] = iso.split('-');
+  return `${d} ${MONTHS[Number(m) - 1]} ${y}`;
+};
+const dueToIso = (due) => {
+  const [d, m, y] = due.split(' ');
+  return `${y}-${String(MONTHS.indexOf(m) + 1).padStart(2, '0')}-${d}`;
+};
+
+export default function TutorAssignmentsPage({ onCreateAssignment, onEditDraft, onReview }) {
   const [filter, setFilter] = useState('All');
-  const list = assignments.filter((a) => filter === 'All' || a.status === filter);
-  const toReview = assignments.reduce((n, a) => n + a.toReview, 0);
+  // Local copy so publishing a draft or reviewing submissions updates this list (UI only).
+  const [items, setItems] = useState(assignments);
+  const list = items.filter((a) => filter === 'All' || a.status === filter);
+  const toReview = items.reduce((n, a) => n + a.toReview, 0);
+  const patch = (id, p) => setItems((l) => l.map((a) => (a.id === id ? { ...a, ...p } : a)));
+
+  const open = (a) => {
+    if (a.status === 'Draft') {
+      onEditDraft({ ...a, description: '', dueIso: dueToIso(a.due) }, a.batch, {
+        keepOnMove: true,
+        save: (payload, status) =>
+          patch(a.id, {
+            title: payload.title || a.title,
+            status: status === 'Draft' ? 'Draft' : 'Active',
+            due: payload.due ? isoToDue(payload.due) : a.due,
+            ...(payload.batchName ? { batch: payload.batchName } : {}),
+          }),
+        remove: () => {},
+      });
+    } else {
+      onReview(a, { sync: (summary) => patch(a.id, { toReview: summary.awaiting }) });
+    }
+  };
 
   return (
     <div>
@@ -21,10 +52,10 @@ export default function TutorAssignmentsPage({ onCreateAssignment, notify }) {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-4">
-        <StatCard icon={FileText} iconClass="text-[#2f7de1]" value={assignments.length} label="Total assignments" />
+        <StatCard icon={FileText} iconClass="text-[#2f7de1]" value={items.length} label="Total assignments" />
         <StatCard icon={ClipboardCheck} iconClass="text-[#f97316]" value={toReview} label="Submissions to review" />
-        <StatCard icon={AlertCircle} iconClass="text-[#dc2626]" value={assignments.filter((a) => a.status === 'Overdue').length} label="Overdue" />
-        <StatCard icon={PencilLine} iconClass="text-[#64748b]" value={assignments.filter((a) => a.status === 'Draft').length} label="Drafts" />
+        <StatCard icon={AlertCircle} iconClass="text-[#dc2626]" value={items.filter((a) => a.status === 'Overdue').length} label="Overdue" />
+        <StatCard icon={PencilLine} iconClass="text-[#64748b]" value={items.filter((a) => a.status === 'Draft').length} label="Drafts" />
       </div>
 
       <div className="mb-3">
@@ -64,9 +95,7 @@ export default function TutorAssignmentsPage({ onCreateAssignment, notify }) {
                   </div>
                   <button
                     type="button"
-                    onClick={() =>
-                      notify(a.status === 'Draft' ? `Editing “${a.title}” (demo)` : a.toReview ? `Opening ${a.toReview} submissions for review (demo)` : `All submissions reviewed for “${a.title}”`)
-                    }
+                    onClick={() => open(a)}
                     className={`h-8 w-24 rounded-lg text-[12px] font-medium shrink-0 transition cursor-pointer ${
                       a.toReview
                         ? 'bg-[#0a66d8] text-white hover:bg-[#0858bd]'

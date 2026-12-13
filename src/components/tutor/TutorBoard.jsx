@@ -12,6 +12,8 @@ import TutorAssignmentEditorPage, { AssignmentEditorHeader, DiscardChangesModal 
 import TutorAttendancePage, { AttendanceHeader } from './TutorAttendance';
 import TutorWeeklyReportPage, { WeeklyReportHeader } from './TutorWeeklyReportPage';
 import { defaultReportWeek } from './weeklyReport';
+import TutorAssignmentReview, { GradeHeader } from './TutorAssignmentReview';
+import { getSubmissions, summarize, saveReviewDraft, sendFeedback, reviewTitle } from './assignmentReview';
 import { Modal, Field, inputClass, PrimaryButton, SecondaryButton, Toast } from './TutorUI';
 import { batches, TUTOR_PAGES, getBatchRoster, draftToForm } from './tutorMockData';
 import { ATTENDANCE_TODAY, addDays, weekStart, getAttendance, saveAttendance, dateParts } from './attendanceStore';
@@ -135,12 +137,15 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
   const [attendance, setAttendance] = useState(null);
   // Weekly report: opened from Dashboard → "View weekly report" (same overlay approach).
   const [report, setReport] = useState(null);
+  // Submissions review: opened from Assignments → Review / View (same overlay approach).
+  const [review, setReview] = useState(null);
   if (profilePage !== current) {
     setProfilePage(current);
     setProfile(null);
     setEditor(null);
     setAttendance(null);
     setReport(null);
+    setReview(null);
   }
   const profileOpen = profile && profile.openedOn === current;
   const closeProfile = () => setProfile(null);
@@ -149,7 +154,27 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
     setEditor(null);
     setAttendance(null);
     setReport(null);
+    setReview(null);
     onNavigate(p);
+  };
+
+  const reviewOpen = review && review.openedOn === current;
+  const patchReview = (p) => {
+    setReview((r) => ({ ...r, ...p }));
+    window.scrollTo({ top: 0 });
+  };
+  const openReview = (assignment, handlers) => setReview({ assignment, handlers, view: 'list', tab: 'All', submissionId: null, justSent: false, openedOn: current });
+  const reviewActions = {
+    setTab: (tab) => setReview((r) => ({ ...r, tab })),
+    grade: (id) => patchReview({ view: 'grade', submissionId: id }),
+    viewFeedback: (id) => patchReview({ view: 'sent', submissionId: id, justSent: false }),
+    backToList: () => patchReview({ view: 'list', submissionId: null, justSent: false }),
+    saveDraft: (id, draft) => saveReviewDraft(review.assignment, id, draft),
+    send: (id, result) => {
+      sendFeedback(review.assignment, id, result);
+      review.handlers?.sync(summarize(getSubmissions(review.assignment)));
+      patchReview({ view: 'sent', submissionId: id, justSent: true });
+    },
   };
 
   const reportOpen = report && report.openedOn === current;
@@ -208,6 +233,13 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
     const form = draftToForm(assignment, selectedBatch);
     setEditor({ assignment, batch: selectedBatch, handlers, form, initial: form, error: '', published: false, openedOn: current });
   };
+  // Workspace Assignments → Edit draft: the draft belongs to its own batch, not the Batches page selection.
+  const openWorkspaceDraft = (assignment, batchName, handlers) => {
+    const batch = batches.find((b) => b.name === batchName) || batches[0];
+    const form = draftToForm(assignment, batch);
+    setEditor({ assignment, batch, handlers, form, initial: form, error: '', published: false, openedOn: current });
+    window.scrollTo({ top: 0 });
+  };
   const setEditorForm = (update) => setEditor((e) => ({ ...e, form: typeof update === 'function' ? update(e.form) : update, error: '' }));
   const closeEditor = () => {
     setDiscardOpen(false);
@@ -223,7 +255,11 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
       if (!(Number(form.maxScore) > 0)) return setEditor((e) => ({ ...e, error: 'Enter a max score greater than 0.' }));
     }
     const payload = { id: form.id, title: form.title, description: form.instructionsText, subject: form.subject, type: form.type, due: form.due, time: form.time };
-    if (form.batchId !== batch.id) {
+    if (handlers.keepOnMove) {
+      // Workspace list: the assignment stays in the list and simply shows its (possibly new) batch.
+      handlers.save({ ...payload, batchName: batches.find((b) => b.id === form.batchId)?.name }, status);
+      if (status === 'Draft') notify(`Draft “${form.title}” saved`);
+    } else if (form.batchId !== batch.id) {
       // Moved to another batch: it leaves this batch's list (demo data for other batches is regenerated).
       handlers.remove(form.id);
       notify(`“${form.title}” moved to ${batches.find((b) => b.id === form.batchId)?.name} (demo)`);
@@ -252,7 +288,12 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
     headerContent = <AttendanceHeader flow={attendance} actions={attendanceActions} />;
   }
   if (reportOpen) headerContent = <WeeklyReportHeader week={report.week} onBack={closeReport} />;
-  const overlayOpen = profileOpen || editorOpen || attendanceOpen || reportOpen;
+  if (editorOpen && editor.published) headerTitle = 'Assignment · Published confirmation';
+  if (reviewOpen) {
+    if (review.view === 'grade') headerContent = <GradeHeader flow={review} onBack={reviewActions.backToList} />;
+    else headerTitle = reviewTitle(review);
+  }
+  const overlayOpen = profileOpen || editorOpen || attendanceOpen || reportOpen || reviewOpen;
 
   return (
     <TutorLayout
@@ -269,7 +310,7 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
         )}
         {current === 'students' && <TutorStudentsPage {...shared} onOpenStudent={openWorkspaceStudent} />}
         {current === 'schedule' && <TutorSchedulePage {...shared} />}
-        {current === 'assignments' && <TutorAssignmentsPage {...shared} />}
+        {current === 'assignments' && <TutorAssignmentsPage {...shared} onEditDraft={openWorkspaceDraft} onReview={openReview} />}
         {current === 'settings' && <TutorSettingsPage {...shared} />}
       </div>
       {profileOpen && (
@@ -277,6 +318,7 @@ export default function TutorBoard({ page = 'dashboard', onNavigate, onSignOut }
       )}
 
       {attendanceOpen && <TutorAttendancePage flow={attendance} actions={attendanceActions} />}
+      {reviewOpen && <TutorAssignmentReview flow={review} actions={reviewActions} notify={notify} />}
       {reportOpen && (
         <TutorWeeklyReportPage
           week={report.week}

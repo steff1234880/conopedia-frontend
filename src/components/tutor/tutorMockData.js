@@ -171,7 +171,7 @@ export const scheduleSessions = [
 ];
 
 export const assignments = [
-  { id: 'as1', title: 'NGN case study: Heart failure', batch: 'Batch A', type: 'Case study', due: '12 Oct 2026', submitted: 28, total: 32, toReview: 6, status: 'Active' },
+  { id: 'as1', title: 'Clinical judgment worksheet', batch: 'Batch A', type: 'Worksheet', due: '12 Oct 2026', submitted: 28, total: 32, toReview: 4, status: 'Active' },
   { id: 'as2', title: 'Pharmacology quiz — Week 6', batch: 'Batch B', type: 'Quiz', due: '08 Oct 2026', submitted: 25, total: 28, toReview: 3, status: 'Overdue' },
   { id: 'as3', title: 'Prioritization worksheet', batch: 'Batch C', type: 'Worksheet', due: '15 Oct 2026', submitted: 10, total: 24, toReview: 2, status: 'Active' },
   { id: 'as4', title: 'Fundamentals reflection', batch: 'Batch D', type: 'Essay', due: '18 Oct 2026', submitted: 4, total: 20, toReview: 1, status: 'Active' },

@@ -243,23 +243,28 @@ export default function TutorAssignmentEditorPage({ form, setForm, error, publis
 
   if (published) {
     return (
-      <div className="flex flex-col items-center pt-8 sm:pt-16 lg:pt-20">
-        <div className="w-full max-w-[560px] rounded-2xl bg-[#e9f7ef] border border-[#d5efe0] px-6 py-10 sm:py-12 text-center">
-          <div className="relative mx-auto w-20 h-20 mb-4" aria-hidden="true">
-            <span className="absolute inset-0 rounded-full bg-white/70" />
-            <span className="absolute left-4 top-3 w-10 h-12 rounded-lg bg-white border border-[#cfe0f6] shadow-sm -rotate-6 flex items-center justify-center">
-              <FileText className="w-5 h-5 text-[#7aa7e6]" />
+      <div className="flex flex-col items-center pt-4 sm:pt-16 lg:pt-20">
+        <p className="sm:hidden self-start mb-3 text-[16px] font-semibold text-[#0f172a]">Assignment · Published confirmation</p>
+        <div className="w-full max-w-[396px] rounded-2xl bg-[#e9f7ef] border border-[#d5efe0] px-5 py-4 text-left">
+          <div className="relative w-[64px] h-[62px] mb-2" aria-hidden="true">
+            <span className="absolute left-0 top-1 text-[#7cc4f5] text-[11px] leading-none">✦</span>
+            <span className="absolute right-0 top-[10px] w-1.5 h-1.5 rounded-full bg-[#9fd3f7]" />
+            <span className="absolute left-1 bottom-0 right-2 h-2 rounded-full bg-[#d5eedf]" />
+            <span className="absolute left-[10px] top-[4px] w-[34px] h-[42px] rounded-lg bg-[#e3effc] border border-[#b8d6f6] -rotate-6 flex flex-col justify-center gap-[4px] px-1.5">
+              <FileText className="w-3 h-3 text-[#7aa7e6]" />
+              <span className="h-[2px] rounded bg-[#9cc1ee]" />
+              <span className="h-[2px] w-2/3 rounded bg-[#9cc1ee]" />
             </span>
-            <span className="absolute right-3 bottom-3 w-8 h-8 rounded-full bg-[#22a35a] flex items-center justify-center shadow-[0_4px_10px_-4px_rgba(21,128,61,0.8)]">
-              <CircleCheck className="w-5 h-5 text-white" />
+            <span className="absolute right-[4px] bottom-[5px] w-[26px] h-[26px] rounded-full bg-[#22c55e] ring-[3px] ring-white flex items-center justify-center shadow-md">
+              <CircleCheck className="w-4 h-4 text-white" />
             </span>
           </div>
-          <h2 className="text-[19px] font-semibold text-[#15803d]">Assignment published</h2>
-          <p className="mt-2 text-[12px] text-[#334155]">
-            “{form.title}” is now available to students in {batch.name}. They’ll receive a notification.
+          <h2 className="text-[16px] font-semibold text-[#15803d]">Assignment published</h2>
+          <p className="mt-1.5 text-[10.5px] text-[#334155]">
+            Your assignment is now available to students in {batch.name}. They’ll receive a notification.
           </p>
         </div>
-        <PrimaryButton onClick={onBack} className="mt-6 min-w-[200px]">Back to assignments</PrimaryButton>
+        <PrimaryButton onClick={onBack} className="mt-4 w-full max-w-[200px] h-8! text-[11.5px]!">Back to assignments</PrimaryButton>
       </div>
     );
   }
