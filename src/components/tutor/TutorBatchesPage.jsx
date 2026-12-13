@@ -25,7 +25,7 @@ const TABS = ['Overview', 'Students', 'Assignments', 'Classes'];
 
 function Tabs({ value, onChange }) {
   return (
-    <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] -mx-1 px-1" role="tablist" aria-label="Batch sections">
+    <div className="flex gap-1.5 relative overflow-x-auto [scrollbar-width:none] -mx-1 px-1" role="tablist" aria-label="Batch sections">
       {TABS.map((t) => {
         const active = t === value;
         return (

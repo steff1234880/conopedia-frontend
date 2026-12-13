@@ -311,7 +311,7 @@ export default function TutorBatchStudentsTab({ batch, notify, onOpenStudent }) 
                         <button
                           type="button"
                           onClick={() => (onOpenStudent ? onOpenStudent(s) : setSelected(s))}
-                          className="text-[12px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                          className="relative after:absolute after:-inset-x-1 after:-inset-y-2 text-[12px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
                         >
                           View details
                         </button>
@@ -353,7 +353,7 @@ export default function TutorBatchStudentsTab({ batch, notify, onOpenStudent }) 
                     <button
                       type="button"
                       onClick={() => (onOpenStudent ? onOpenStudent(s) : setSelected(s))}
-                      className="text-[12px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer"
+                      className="relative after:absolute after:-inset-x-1 after:-inset-y-2 text-[12px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer"
                     >
                       View details
                     </button>

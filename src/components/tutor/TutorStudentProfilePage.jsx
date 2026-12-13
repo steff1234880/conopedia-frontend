@@ -70,7 +70,7 @@ export function StudentProfileHeader({ student, batch, onBack }) {
 
 function Tabs({ value, onChange }) {
   return (
-    <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] -mx-1 px-1 py-0.5" role="tablist" aria-label="Student profile sections">
+    <div className="flex gap-1.5 relative overflow-x-auto [scrollbar-width:none] -mx-1 px-1 py-0.5" role="tablist" aria-label="Student profile sections">
       {TABS.map((t) => (
         <button
           key={t}
@@ -348,7 +348,7 @@ function OverviewTab({ profile, latestRow, onFeedback, onReview, notify }) {
           {sessions.missed > 0 ? (
             <p className="mt-2 text-[10.5px] text-[#dc2626]">
               {sessions.missed} missed session{sessions.missed > 1 ? 's' : ''} ·{' '}
-              <button type="button" onClick={() => notify('Opening session recording (demo)')} className="hover:underline underline-offset-2 cursor-pointer">
+              <button type="button" onClick={() => notify('Opening session recording (demo)')} className="relative after:absolute after:-inset-x-1 after:-inset-y-2 hover:underline underline-offset-2 cursor-pointer">
                 Recording available
               </button>
             </p>
@@ -378,7 +378,7 @@ function OverviewTab({ profile, latestRow, onFeedback, onReview, notify }) {
               <div className="mt-3 flex items-center justify-between gap-2">
                 <p className="text-[10.5px] text-[#64748b]">Submitted {latest.submitted}</p>
                 {latestRow?.review === 'Awaiting review' ? (
-                  <button type="button" onClick={() => onReview(latestRow)} className="text-[13px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap">
+                  <button type="button" onClick={() => onReview(latestRow)} className="relative after:absolute after:-inset-x-1 after:-inset-y-2 text-[13px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap">
                     Review submission
                   </button>
                 ) : (
@@ -455,7 +455,7 @@ function AssignmentsTab({ rows, onReview, onView }) {
       </div>
 
       <Card className="rounded-2xl! overflow-hidden">
-        <div className="flex gap-1 px-4 sm:px-5 pt-2 border-b border-[#eef2f6] overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Filter assignments">
+        <div className="flex gap-1 px-4 sm:px-5 pt-2 border-b border-[#eef2f6] relative overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Filter assignments">
           {ASSIGNMENT_FILTERS.map((f) => (
             <button
               key={f}
@@ -504,7 +504,7 @@ function AssignmentsTab({ rows, onReview, onView }) {
                     <td className="px-3 py-4"><ReviewPill status={r.review} /></td>
                     <td className="px-3 py-4 text-[11px] text-[#334155] leading-snug">{feedbackText(r)}</td>
                     <td className="px-4 lg:px-5 py-4">
-                      <button type="button" onClick={() => act(r)} className="text-[12px] text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer text-left">
+                      <button type="button" onClick={() => act(r)} className="relative after:absolute after:-inset-x-1 after:-inset-y-2 text-[12px] text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer text-left">
                         {ACTION_LABEL[r.review]}
                       </button>
                     </td>
@@ -543,7 +543,7 @@ function AssignmentsTab({ rows, onReview, onView }) {
             Showing {visible.length} of {list.length} assignments
           </p>
           {list.length > INITIAL_ROWS && (
-            <button type="button" onClick={() => setShowAll((v) => !v)} className="text-[11.5px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer">
+            <button type="button" onClick={() => setShowAll((v) => !v)} className="relative after:absolute after:-inset-x-1 after:-inset-y-2 text-[11.5px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer">
               {showAll ? 'Show less' : 'Show all'}
             </button>
           )}
@@ -603,7 +603,7 @@ function UpcomingTable({ items, onDetails }) {
                 <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-[#eaf3fe] text-[#1e3a5f] text-[10.5px] font-medium">Upcoming</span>
               </td>
               <td className="px-4 lg:px-5 py-3.5">
-                <button type="button" onClick={() => onDetails(u)} className="text-[12px] text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer">
+                <button type="button" onClick={() => onDetails(u)} className="relative after:absolute after:-inset-x-1 after:-inset-y-2 text-[12px] text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer">
                   View test details
                 </button>
               </td>
@@ -727,7 +727,7 @@ function TestsTab({ tests, upcoming, onReport, onDetails }) {
             {tests.length > INITIAL_TESTS && (
               <div className="flex items-center justify-between gap-2 px-4 lg:px-5 py-3 border-t border-[#eef2f6]">
                 <p className="text-[11px] text-[#475569]">Showing {visible.length} of {tests.length} tests</p>
-                <button type="button" onClick={() => setShowAll((v) => !v)} className="text-[11.5px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer">
+                <button type="button" onClick={() => setShowAll((v) => !v)} className="relative after:absolute after:-inset-x-1 after:-inset-y-2 text-[11.5px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer">
                   {showAll ? 'Show less' : 'Show all'}
                 </button>
               </div>

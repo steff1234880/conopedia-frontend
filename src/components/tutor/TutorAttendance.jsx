@@ -237,10 +237,10 @@ function MarkAttendanceView({ flow, actions }) {
             {visible.map((s) => (
               <li key={s.id} className="px-3.5 sm:px-4 py-2.5 sm:py-0 sm:h-[42px] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                 <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                  <InitialsAvatar name={s.name} size="w-6 h-6" text="text-[9px]" />
+                  <InitialsAvatar name={s.name} size="w-6 h-6" text="text-[10px]" />
                   <div className="min-w-0">
                     <p className="text-[11.5px] font-medium text-[#0f172a] truncate leading-tight">{s.name}</p>
-                    <p className="text-[9px] text-[#64748b] truncate">{s.program} · {s.batch}</p>
+                    <p className="text-[10px] text-[#64748b] truncate">{s.program} · {s.batch}</p>
                   </div>
                 </div>
                 <div className="flex gap-1.5 sm:w-[206px]" role="group" aria-label={`Attendance for ${s.name}`}>
@@ -280,7 +280,7 @@ function Legend() {
     ['excused', 'text-[#6d28d9]'],
   ];
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[9.5px] text-[#475569]">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-[#475569]">
       {items.map(([st, tone]) => {
         const Icon = STATUS_UI[st].icon;
         return (
@@ -336,17 +336,17 @@ function WeeklyReportView({ flow, actions }) {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-[#e8eef6] shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-x-auto">
+      <div className="bg-white rounded-xl border border-[#e8eef6] shadow-[0_1px_2px_rgba(15,23,42,0.04)] relative overflow-x-auto">
         <table className="w-full min-w-[640px] border-separate border-spacing-x-2 border-spacing-y-0 px-1.5 pb-2">
           <thead>
             <tr>
-              <th scope="col" className="text-left pl-1 py-2.5 text-[9.5px] font-medium text-[#475569] w-[150px]">Student</th>
+              <th scope="col" className="sticky left-0 z-10 bg-white text-left pl-1 py-2.5 text-[10.5px] font-medium text-[#475569] w-[150px]">Student</th>
               {week.days.map((d) => {
                 const today = d.iso === ATTENDANCE_TODAY;
                 return (
                   <th key={d.iso} scope="col" className="py-2.5 font-normal">
                     <span className={`mx-auto flex flex-col items-center justify-center h-[30px] rounded-md ${today ? 'bg-[#e8f1fd] text-[#0a66d8]' : 'text-[#475569]'}`}>
-                      <span className="text-[9.5px] leading-tight">{d.weekdayShort}</span>
+                      <span className="text-[10.5px] leading-tight">{d.weekdayShort}</span>
                       <span className={`text-[11px] leading-tight ${today ? 'text-[#0a66d8] font-medium' : 'text-[#0f172a]'}`}>{d.dayNum}</span>
                     </span>
                   </th>
@@ -357,12 +357,12 @@ function WeeklyReportView({ flow, actions }) {
           <tbody>
             {roster.map((s) => (
               <tr key={s.id}>
-                <th scope="row" className="text-left pl-1 py-[9px] font-normal">
+                <th scope="row" className="sticky left-0 z-10 bg-white text-left pl-1 py-[9px] font-normal">
                   <span className="flex items-center gap-2 min-w-0">
-                    <InitialsAvatar name={s.name} size="w-6 h-6" text="text-[9px]" />
+                    <InitialsAvatar name={s.name} size="w-6 h-6" text="text-[10px]" />
                     <span className="min-w-0">
                       <span className="block text-[11px] font-medium text-[#0f172a] truncate leading-tight">{s.name}</span>
-                      <span className="block text-[8.5px] text-[#64748b] truncate">{s.batch} · {s.program}</span>
+                      <span className="block text-[10px] text-[#64748b] truncate">{s.batch} · {s.program}</span>
                     </span>
                   </span>
                 </th>
@@ -376,7 +376,7 @@ function WeeklyReportView({ flow, actions }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-[9.5px] text-[#475569]">– No scheduled class · Icons show recorded status</p>
+      <p className="mt-2 text-[10.5px] text-[#475569]">– No scheduled class · Icons show recorded status</p>
     </div>
   );
 }
@@ -415,7 +415,7 @@ function AttendanceSavedView({ flow, actions }) {
     <div className="py-4 sm:py-10 flex flex-col items-center">
       <div className="w-full max-w-[368px] bg-white rounded-2xl border border-[#eef2f6] shadow-[0_1px_2px_rgba(15,23,42,0.04)] px-5 sm:px-[84px] py-5 text-center">
         <SavedIllustration />
-        <span className="mt-2 inline-flex items-center gap-1 h-[17px] px-2 rounded-full bg-[#e3f5e9] text-[8px] font-medium text-[#15803d]">
+        <span className="mt-2 inline-flex items-center gap-1 h-[19px] px-2 rounded-full bg-[#e3f5e9] text-[10px] font-medium text-[#15803d]">
           <CircleCheck className="w-2.5 h-2.5" />
           Attendance saved
         </span>
@@ -423,12 +423,12 @@ function AttendanceSavedView({ flow, actions }) {
           <span className="text-[30px] font-semibold text-[#166534] leading-none tabular-nums">{p.day}</span>
           <span className="min-w-0">
             <span className="block text-[12px] font-medium text-[#0f172a]">{p.month} {p.year}</span>
-            <span className="block text-[9.5px] text-[#15803d]">{p.weekday}</span>
+            <span className="block text-[10.5px] text-[#15803d]">{p.weekday}</span>
           </span>
         </div>
         <p className="mt-3 text-[13px] font-medium text-[#0f172a]">{cls ? cls.title : flow.batch.nextSession}</p>
-        <p className="mt-0.5 text-[9px] text-[#475569]">{flow.batch.name} · {flow.batch.program}</p>
-        <p className="mt-3 text-[8.5px] text-[#475569]" title={`${counts.present} present · ${counts.absent} absent · ${counts.excused} excused`}>
+        <p className="mt-0.5 text-[10px] text-[#475569]">{flow.batch.name} · {flow.batch.program}</p>
+        <p className="mt-3 text-[10px] text-[#475569]" title={`${counts.present} present · ${counts.absent} absent · ${counts.excused} excused`}>
           Attendance updated for this class date.
         </p>
       </div>

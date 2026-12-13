@@ -188,7 +188,7 @@ export default function TutorDashboardPage({ onNavigate, onOpenWeeklyReport, onC
         <div className="absolute right-40 -top-20 w-44 h-44 rounded-full bg-white/5" />
         <div className="relative flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="flex-1 min-w-0">
-            <p className="text-[9.5px] font-semibold text-white/90">NEW · Latest app update</p>
+            <p className="text-[10.5px] font-semibold text-white/90">NEW · Latest app update</p>
             <h3 className="mt-0.5 text-[17px] font-semibold">Your week, at a glance</h3>
             <p className="mt-0.5 text-[12px] text-white/90">Review your batch&apos;s attendance in one clear weekly register.</p>
           </div>

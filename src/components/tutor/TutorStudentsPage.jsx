@@ -71,7 +71,7 @@ export default function TutorStudentsPage({ notify, onOpenStudent }) {
                           <button
                             type="button"
                             onClick={() => onOpenStudent?.(s)}
-                            className="block text-[13px] font-medium text-[#0f172a] leading-tight hover:text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer text-left"
+                            className="relative after:absolute after:-inset-x-1 after:-inset-y-2 block text-[13px] font-medium text-[#0f172a] leading-tight hover:text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer text-left"
                           >
                             {s.name}
                           </button>

@@ -155,7 +155,7 @@ function ClassDetailsModal({ cls, batch, onClose, onEdit, onDelete, onJoin, noti
       footer={
         cls && (
           <>
-            <button type="button" onClick={() => onDelete(cls)} className="mr-auto inline-flex items-center gap-1 text-[12px] font-medium text-[#dc2626] hover:underline underline-offset-4 cursor-pointer">
+            <button type="button" onClick={() => onDelete(cls)} className="relative after:absolute after:-inset-x-1 after:-inset-y-2 mr-auto inline-flex items-center gap-1 text-[12px] font-medium text-[#dc2626] hover:underline underline-offset-4 cursor-pointer">
               <Trash2 className="w-3.5 h-3.5" /> Delete
             </button>
             {!done && <SecondaryButton icon={Pencil} onClick={() => onEdit(cls)}>Edit</SecondaryButton>}
@@ -195,7 +195,7 @@ function ClassDetailsModal({ cls, batch, onClose, onEdit, onDelete, onJoin, noti
             <div className="mt-2.5 flex items-center gap-2 rounded-lg bg-[#f4f7fb] px-2.5 py-2">
               <Link2 className="w-3.5 h-3.5 text-[#0a66d8] shrink-0" />
               <span className="flex-1 min-w-0 truncate text-[11.5px] text-[#334155]">{cls.link}</span>
-              <button type="button" onClick={() => notify('Meeting link copied (demo)')} className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer">
+              <button type="button" onClick={() => notify('Meeting link copied (demo)')} className="relative after:absolute after:-inset-x-1 after:-inset-y-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer">
                 <Copy className="w-3 h-3" /> Copy
               </button>
             </div>
@@ -453,7 +453,7 @@ export default function TutorBatchClassesTab({ batch, sessions, notify, onNaviga
             {upcoming.length - liveCount} upcoming · {completed.length} completed sessions
           </p>
         </div>
-        <button type="button" onClick={() => onNavigate?.('schedule')} className="text-[12px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap">
+        <button type="button" onClick={() => onNavigate?.('schedule')} className="relative after:absolute after:-inset-x-1 after:-inset-y-2 text-[12px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap">
           View full schedule
         </button>
       </div>

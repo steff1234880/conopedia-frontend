@@ -94,7 +94,7 @@ function PulseTile({ value, label, icon: Icon }) {
         <span className="text-[20px] font-semibold leading-none tabular-nums">{value}</span>
         <Icon className="w-3.5 h-3.5 text-white/90 shrink-0" />
       </div>
-      <p className="mt-1.5 text-[9.5px] text-white/90">{label}</p>
+      <p className="mt-1.5 text-[10.5px] text-white/90">{label}</p>
     </div>
   );
 }
@@ -116,7 +116,7 @@ function AttendancePulse({ report }) {
             <p className="text-[16px] sm:text-[17px] font-semibold leading-tight">{up ? 'A stronger teaching week' : 'A quieter teaching week'}</p>
             <p className="mt-0.5 text-[10px] text-white/90">Across all {report.stats.batches} batches</p>
             {pulse.delta !== null && (
-              <span className="mt-1.5 inline-flex items-center gap-1 h-[17px] px-2 rounded-md bg-white/90 text-[#0a66d8] text-[8.5px] font-medium">
+              <span className="mt-1.5 inline-flex items-center gap-1 h-[17px] px-2 rounded-md bg-white/90 text-[#0a66d8] text-[10px] font-medium">
                 {up ? <TrendingUp className="w-2.5 h-2.5" /> : <TrendingDown className="w-2.5 h-2.5" />}
                 {up ? '+' : '−'}{Math.abs(pulse.delta)} pts vs last week
               </span>
@@ -134,7 +134,7 @@ function AttendancePulse({ report }) {
             <span className="h-full bg-[#f87171]" style={{ width: seg(pulse.absent) }} />
             <span className="h-full bg-[#c4b5fd]" style={{ width: seg(pulse.excused) }} />
           </div>
-          <div className="mt-1 flex justify-between text-[8.5px] text-white/85">
+          <div className="mt-1 flex justify-between text-[10px] text-white/85">
             <span>{pulse.marked} student attendances</span>
             <span>{report.stats.classesHeld} classes held</span>
           </div>
@@ -150,11 +150,11 @@ function BatchCompare({ report, onOpenBatch }) {
   return (
     <section className={`${cardClass} p-3.5 sm:p-4 min-w-0`}>
       <h2 className="text-[14px] font-semibold text-[#0f172a]">How your batches compare</h2>
-      <p className="mt-0.5 text-[9.5px] text-[#475569]">Attendance, learning progress and pending reviews</p>
-      <div className="mt-2.5 overflow-x-auto">
+      <p className="mt-0.5 text-[10.5px] text-[#475569]">Attendance, learning progress and pending reviews</p>
+      <div className="mt-2.5 relative overflow-x-auto">
         <table className="w-full min-w-[420px] text-left">
           <thead>
-            <tr className="text-[9px] text-[#475569]">
+            <tr className="text-[10px] text-[#475569]">
               <th className="font-normal py-1.5 pr-2">Batch</th>
               <th className="font-normal py-1.5 pr-2">Students</th>
               <th className="font-normal py-1.5 pr-2">Attendance</th>
@@ -171,7 +171,7 @@ function BatchCompare({ report, onOpenBatch }) {
                 title={`Open ${r.batch.name}`}
               >
                 <td className="py-2.5 pr-2">
-                  <button type="button" onClick={(e) => { e.stopPropagation(); onOpenBatch(r.batch.id); }} className="font-medium hover:text-[#0a66d8] cursor-pointer">
+                  <button type="button" onClick={(e) => { e.stopPropagation(); onOpenBatch(r.batch.id); }} className="relative after:absolute after:-inset-x-1 after:-inset-y-2.5 font-medium hover:text-[#0a66d8] cursor-pointer">
                     {r.batch.name}
                   </button>
                 </td>
@@ -192,7 +192,7 @@ function BatchCompare({ report, onOpenBatch }) {
         </table>
       </div>
       {report.topProgress && (
-        <p className="mt-2 text-[9px] font-medium text-[#0a66d8]">
+        <p className="mt-2 text-[10px] font-medium text-[#0a66d8]">
           {report.topProgress.name} leads learning progress at {report.topProgress.progress}%.
         </p>
       )}
@@ -205,13 +205,13 @@ function AttendanceAcross({ report }) {
   return (
     <section className={`${cardClass} p-3.5 sm:p-4 min-w-0`}>
       <h2 className="text-[14px] font-semibold text-[#0f172a]">Attendance across all batches</h2>
-      <p className="mt-0.5 text-[9.5px] text-[#475569]">Present students · {enrolled ? `out of ${enrolled} enrolled` : 'share of enrolled'} each day</p>
+      <p className="mt-0.5 text-[10.5px] text-[#475569]">Present students · {enrolled ? `out of ${enrolled} enrolled` : 'share of enrolled'} each day</p>
       {report.days.length === 0 ? (
         <p className="mt-6 mb-4 text-center text-[11px] text-[#64748b]">No classes recorded this week.</p>
       ) : (
         <ul className="mt-3 space-y-2.5">
           {report.days.map((d) => (
-            <li key={d.iso} className="flex items-center gap-3 text-[9.5px]" title={`${d.present} of ${d.enrolled} present`}>
+            <li key={d.iso} className="flex items-center gap-3 text-[10.5px]" title={`${d.present} of ${d.enrolled} present`}>
               <span className="w-[38px] shrink-0 text-[#475569]">{d.label.short}</span>
               <span className="flex-1 h-[5px] rounded-full bg-[#e6eef9] overflow-hidden">
                 <span className="block h-full rounded-full bg-[#0a66d8]" style={{ width: `${d.rate}%` }} />
@@ -222,7 +222,7 @@ function AttendanceAcross({ report }) {
         </ul>
       )}
       {report.emptyDays.length > 0 && (
-        <p className="mt-3 text-[8.5px] text-[#64748b]">
+        <p className="mt-3 text-[10px] text-[#64748b]">
           {report.emptyDays.map((d) => d.label.weekdayShort).join(', ')} · No classes scheduled
         </p>
       )}
@@ -239,7 +239,7 @@ function MiniStat({ value, label, icon: Icon, tone }) {
         <span className={`text-[20px] font-semibold leading-none tabular-nums ${tone.text}`}>{value}</span>
         <Icon className={`w-3 h-3 shrink-0 ${tone.text}`} />
       </div>
-      <p className="mt-1.5 text-[9px] text-[#475569] truncate">{label}</p>
+      <p className="mt-1.5 text-[10px] text-[#475569] truncate">{label}</p>
     </div>
   );
 }
@@ -252,11 +252,11 @@ function LearningCard({ learning }) {
         <MiniStat value={`${learning.avgProgress}%`} label="Overall progress" icon={RefreshCw} tone={{ box: 'bg-[#eaf3fe]', text: 'text-[#0a66d8]' }} />
         <MiniStat value={`${learning.avgScore}%`} label="Avg. test score" icon={Target} tone={{ box: 'bg-[#f1ecfd]', text: 'text-[#6d28d9]' }} />
       </div>
-      <p className="mt-2.5 inline-flex items-center gap-1 text-[9px] font-medium text-[#15803d]">
+      <p className="mt-2.5 inline-flex items-center gap-1 text-[10px] font-medium text-[#15803d]">
         <TrendingUp className="w-2.5 h-2.5" />
         Progress +{learning.progressDelta} pts · Test score +{learning.scoreDelta} pts
       </p>
-      <p className="mt-0.5 text-[9px] text-[#475569]">
+      <p className="mt-0.5 text-[10px] text-[#475569]">
         {learning.learningHours} learning hours · {learning.testsCompleted} tests completed
       </p>
     </section>
@@ -276,10 +276,10 @@ function ReviewCard({ review, onReview }) {
       <div className="mt-2.5 h-[3px] rounded-full bg-[#e6eef9] overflow-hidden">
         <div className="h-full rounded-full bg-[#0a66d8]" style={{ width: `${review.reviewedPct}%` }} />
       </div>
-      <p className="mt-1.5 text-[9px] font-medium text-[#dc2626]">
+      <p className="mt-1.5 text-[10px] font-medium text-[#dc2626]">
         {review.reviewedPct}% reviewed · {review.stale} waiting over 48 hours
       </p>
-      <p className="mt-0.5 text-[9px] text-[#475569]">
+      <p className="mt-0.5 text-[10px] text-[#475569]">
         {review.published} new assignment{review.published === 1 ? '' : 's'} published this week.
       </p>
     </section>
@@ -297,7 +297,7 @@ function SpotlightCard({ spotlight, onOpenStudents }) {
         <InitialsAvatar name={s.name} size="w-7 h-7" text="text-[10px]" />
         <span className="min-w-0">
           <span className="block text-[10.5px] font-medium text-[#0f172a] truncate">{s.name} · {s.batch}</span>
-          <span className={`block text-[8.5px] truncate ${tone.text}`}>{s.detail}</span>
+          <span className={`block text-[10px] truncate ${tone.text}`}>{s.detail}</span>
         </span>
       </button>
     );
@@ -321,7 +321,7 @@ function FocusNext({ items }) {
         {items.map((f) => (
           <div key={f.title} className="min-w-0">
             <p className="text-[10.5px] font-medium text-[#0f172a]">{f.title}</p>
-            <p className="mt-0.5 text-[9.5px] text-[#475569]">{f.body}</p>
+            <p className="mt-0.5 text-[10.5px] text-[#475569]">{f.body}</p>
           </div>
         ))}
       </div>

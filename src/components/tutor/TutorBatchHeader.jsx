@@ -12,7 +12,7 @@ function BatchSwitcher({ batch, onSelect }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="group inline-flex items-center gap-1 rounded-md -mx-1 px-1 hover:bg-[#f3f7fc] cursor-pointer"
+        className="group inline-flex items-center gap-1 rounded-md -mx-1 px-1 py-1 -my-1 hover:bg-[#f3f7fc] cursor-pointer"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`${batch.name}, switch batch`}

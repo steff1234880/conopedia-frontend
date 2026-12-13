@@ -71,7 +71,7 @@ function ToggleRow({ label, value, checked, onChange }) {
         aria-checked={checked}
         aria-label={label}
         onClick={() => onChange(!checked)}
-        className={`relative w-9 h-5 rounded-full shrink-0 transition cursor-pointer ${checked ? 'bg-[#0a66d8]' : 'bg-[#cbd5e1]'}`}
+        className={`relative w-9 h-5 rounded-full shrink-0 transition cursor-pointer after:absolute after:-inset-2.5 ${checked ? 'bg-[#0a66d8]' : 'bg-[#cbd5e1]'}`}
       >
         <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-4' : ''}`} />
       </button>
@@ -252,7 +252,7 @@ export default function TutorSettingsPage({ notify }) {
           <>
             <div className="flex items-center gap-3 mb-3">
               <img src={tutorAvatar} alt="" className="w-11 h-11 rounded-full object-cover bg-[#e8f1fd]" />
-              <button type="button" onClick={() => notify('Photo upload is not available in this demo')} className="text-[12px] font-medium text-[#0a66d8] hover:underline cursor-pointer">
+              <button type="button" onClick={() => notify('Photo upload is not available in this demo')} className="relative after:absolute after:-inset-x-1 after:-inset-y-2 text-[12px] font-medium text-[#0a66d8] hover:underline cursor-pointer">
                 Change photo
               </button>
             </div>

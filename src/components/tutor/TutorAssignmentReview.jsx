@@ -20,7 +20,7 @@ function Pill({ tone, icon: Icon, children }) {
     reviewed: 'bg-[#e3f5e9] text-[#15803d]',
   };
   return (
-    <span className={`inline-flex items-center gap-1 h-5 px-2 rounded-full text-[9.5px] font-medium whitespace-nowrap ${tones[tone]}`}>
+    <span className={`inline-flex items-center gap-1 h-5 px-2 rounded-full text-[10.5px] font-medium whitespace-nowrap ${tones[tone]}`}>
       {Icon && <Icon className="w-3 h-3" />}
       {children}
     </span>
@@ -102,7 +102,7 @@ function SubmissionsList({ flow, actions, notify }) {
 
       <div className={`${card} rounded-xl! mt-4 overflow-hidden`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 sm:px-4 pt-2.5">
-          <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Filter submissions">
+          <div className="flex gap-1 relative overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Filter submissions">
             {TABS.map((t) => {
               const active = !missingOnly && t === tab;
               return (
@@ -119,7 +119,7 @@ function SubmissionsList({ flow, actions, notify }) {
               );
             })}
           </div>
-          <button type="button" onClick={() => setMissingOnly((m) => !m)} className="self-start sm:self-auto pb-2 sm:pb-0 text-[11px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer">
+          <button type="button" onClick={() => setMissingOnly((m) => !m)} className="relative after:absolute after:-inset-x-1 after:-inset-y-2 self-start sm:self-auto pb-2 sm:pb-0 text-[11px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer">
             {missingOnly ? 'Show submitted work' : 'Show students who haven’t submitted'}
           </button>
         </div>
@@ -140,23 +140,23 @@ function SubmissionsList({ flow, actions, notify }) {
                   <InitialsAvatar name={s.student.name} size="w-7 h-7" text="text-[10px]" />
                   <span className="min-w-0">
                     <span className="block text-[11.5px] font-medium text-[#0f172a] truncate">{s.student.name}</span>
-                    <span className="block text-[8.5px] text-[#64748b] truncate">{batch.program} · {batch.name}</span>
+                    <span className="block text-[10px] text-[#64748b] truncate">{batch.program} · {batch.name}</span>
                   </span>
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[11px] font-medium text-[#0f172a]">{s.dateLabel}</span>
-                  {s.time && <span className="block text-[9px] text-[#475569]">{s.time}</span>}
+                  {s.time && <span className="block text-[10px] text-[#475569]">{s.time}</span>}
                 </span>
                 <span>
-                  <span className={`inline-flex items-center justify-center h-[19px] px-3 min-w-[86px] rounded-full text-[9px] font-medium ${REVIEW_PILL[s.state]}`}>
+                  <span className={`inline-flex items-center justify-center h-[19px] px-3 min-w-[86px] rounded-full text-[10px] font-medium ${REVIEW_PILL[s.state]}`}>
                     {s.state === 'awaiting' && s.draft ? 'Draft saved' : REVIEW_LABEL[s.state]}
                   </span>
                 </span>
                 <span>
                   {s.state === 'missing' ? (
-                    <span className="inline-flex items-center justify-center h-[19px] px-3 rounded-full text-[9px] font-medium bg-[#f1f5f9] text-[#475569]">Missing</span>
+                    <span className="inline-flex items-center justify-center h-[19px] px-3 rounded-full text-[10px] font-medium bg-[#f1f5f9] text-[#475569]">Missing</span>
                   ) : (
-                    <span className={`inline-flex items-center justify-center h-[19px] px-3 min-w-[46px] rounded-full text-[9px] font-medium ${s.late ? 'bg-[#fde3e3] text-[#dc2626]' : 'bg-[#dcf3e5] text-[#15803d]'}`}>
+                    <span className={`inline-flex items-center justify-center h-[19px] px-3 min-w-[46px] rounded-full text-[10px] font-medium ${s.late ? 'bg-[#fde3e3] text-[#dc2626]' : 'bg-[#dcf3e5] text-[#15803d]'}`}>
                       {s.late ? 'Late' : 'On time'}
                     </span>
                   )}
@@ -175,16 +175,16 @@ function SubmissionsList({ flow, actions, notify }) {
                 <InitialsAvatar name={s.student.name} size="w-8 h-8" text="text-[10px]" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[12px] font-medium text-[#0f172a] truncate">{s.student.name}</p>
-                  <p className="text-[9.5px] text-[#64748b]">
+                  <p className="text-[10.5px] text-[#64748b]">
                     {s.state === 'missing' ? 'Not submitted' : `Submitted ${s.dateLabel} · ${s.time}`}
                   </p>
                 </div>
               </div>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
-                  <span className={`inline-flex items-center h-[19px] px-2.5 rounded-full text-[9px] font-medium ${REVIEW_PILL[s.state]}`}>{s.state === 'awaiting' && s.draft ? 'Draft saved' : REVIEW_LABEL[s.state]}</span>
+                  <span className={`inline-flex items-center h-[19px] px-2.5 rounded-full text-[10px] font-medium ${REVIEW_PILL[s.state]}`}>{s.state === 'awaiting' && s.draft ? 'Draft saved' : REVIEW_LABEL[s.state]}</span>
                   {s.state !== 'missing' && (
-                    <span className={`inline-flex items-center h-[19px] px-2.5 rounded-full text-[9px] font-medium ${s.late ? 'bg-[#fde3e3] text-[#dc2626]' : 'bg-[#dcf3e5] text-[#15803d]'}`}>
+                    <span className={`inline-flex items-center h-[19px] px-2.5 rounded-full text-[10px] font-medium ${s.late ? 'bg-[#fde3e3] text-[#dc2626]' : 'bg-[#dcf3e5] text-[#15803d]'}`}>
                       {s.late ? 'Late' : 'On time'}
                     </span>
                   )}
@@ -201,7 +201,7 @@ function SubmissionsList({ flow, actions, notify }) {
           </p>
         )}
 
-        <p className="px-4 py-3 border-t border-[#eef2f6] text-[9.5px] text-[#475569]">
+        <p className="px-4 py-3 border-t border-[#eef2f6] text-[10.5px] text-[#475569]">
           {missingOnly
             ? `Showing ${rows.length} student${rows.length === 1 ? '' : 's'} who haven’t submitted`
             : `Showing ${rows.length} of ${sum.submitted} submissions`}
@@ -212,7 +212,7 @@ function SubmissionsList({ flow, actions, notify }) {
 }
 
 function RowAction({ s, actions, notify }) {
-  const cls = 'text-[11px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer text-left whitespace-nowrap';
+  const cls = 'relative after:absolute after:-inset-x-1 after:-inset-y-2 text-[11px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer text-left whitespace-nowrap';
   if (s.state === 'awaiting') return <button type="button" onClick={() => actions.grade(s.id)} className={cls}>Review submission</button>;
   if (s.state === 'reviewed') return <button type="button" onClick={() => actions.viewFeedback(s.id)} className={cls}>View feedback</button>;
   return <button type="button" onClick={() => notify(`Reminder sent to ${s.student.name} (demo)`)} className={cls}>Send reminder</button>;
@@ -271,7 +271,7 @@ function GradeView({ flow, actions, notify }) {
             <FileText className="w-4 h-4 text-[#0a66d8] shrink-0" />
             <div className="min-w-0">
               <p className="text-[11px] font-medium text-[#0a66d8] truncate">{sub.file}</p>
-              <p className="text-[9px] text-[#475569]">{sub.fileMeta}</p>
+              <p className="text-[10px] text-[#475569]">{sub.fileMeta}</p>
             </div>
           </div>
           <button
@@ -281,7 +281,7 @@ function GradeView({ flow, actions, notify }) {
           >
             Open attachment
           </button>
-          <p className="mt-3 text-[9.5px] text-[#475569]">Student note</p>
+          <p className="mt-3 text-[10.5px] text-[#475569]">Student note</p>
           <p className="mt-1 text-[12px] leading-relaxed text-[#0f172a]">{sub.note}</p>
         </section>
 
@@ -312,7 +312,7 @@ function GradeView({ flow, actions, notify }) {
                   );
                 })}
               </div>
-              <p className={`mt-1 text-[9px] ${errors.rating ? 'text-[#dc2626]' : 'text-[#475569]'}`}>
+              <p className={`mt-1 text-[10px] ${errors.rating ? 'text-[#dc2626]' : 'text-[#475569]'}`}>
                 {errors.rating || (rating ? `${rating} of 5 · ${RATING_LABELS[rating]}` : 'Not rated yet')}
               </p>
 
@@ -335,7 +335,7 @@ function GradeView({ flow, actions, notify }) {
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-[#475569]">/ {MAX_MARKS}</span>
                   </div>
-                  <p className={`mt-1 text-[9px] ${errors.marks ? 'text-[#dc2626]' : 'text-[#475569]'}`}>{errors.marks || `Maximum ${MAX_MARKS} marks`}</p>
+                  <p className={`mt-1 text-[10px] ${errors.marks ? 'text-[#dc2626]' : 'text-[#475569]'}`}>{errors.marks || `Maximum ${MAX_MARKS} marks`}</p>
                 </div>
                 <div>
                   <Label htmlFor="rv-grade">Grade</Label>
@@ -351,7 +351,7 @@ function GradeView({ flow, actions, notify }) {
                     </select>
                     <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#475569]" />
                   </div>
-                  <p className="mt-1 text-[9px] text-[#475569]">
+                  <p className="mt-1 text-[10px] text-[#475569]">
                     {gradeOverride ? 'Set manually' : percent !== null ? `${percent}% based on marks` : 'Calculated from marks'}
                   </p>
                 </div>
@@ -374,14 +374,14 @@ function GradeView({ flow, actions, notify }) {
                 placeholder="Share what went well and what to improve…"
                 className="w-full min-h-[120px] resize-y bg-transparent text-[12.5px] leading-relaxed text-[#0f172a] placeholder:text-[#94a3b8] focus:outline-none"
               />
-              <p className={`text-[9px] ${errors.feedback ? 'text-[#dc2626]' : 'text-[#475569]'}`}>
+              <p className={`text-[10px] ${errors.feedback ? 'text-[#dc2626]' : 'text-[#475569]'}`}>
                 {errors.feedback || `Required before sending · ${feedback.length} characters`}
               </p>
             </div>
           </section>
 
           <div>
-            <p className="text-[9px] text-[#475569]">The student will receive the grade, rating and feedback.</p>
+            <p className="text-[10px] text-[#475569]">The student will receive the grade, rating and feedback.</p>
             <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button type="button" onClick={send} className="h-9 rounded-lg bg-[#0a66d8] text-white text-[12px] font-medium shadow-[0_4px_12px_-6px_rgba(10,102,216,0.6)] hover:bg-[#0858bd] active:scale-[0.98] transition cursor-pointer">
                 Send feedback
@@ -427,13 +427,13 @@ function FeedbackView({ flow, actions }) {
     <div className="max-w-[440px] mx-auto pt-2 sm:pt-8 space-y-4">
       <section className={`${card} px-4 sm:px-5 py-4`}>
         <h2 className="text-[15px] font-semibold text-[#0f172a]">{assignment.title}</h2>
-        <p className="mt-0.5 text-[9px] text-[#475569]">{sub.student.name} · {batch.name}</p>
+        <p className="mt-0.5 text-[10px] text-[#475569]">{sub.student.name} · {batch.name}</p>
         <p className="mt-1.5 text-[10.5px] font-medium text-[#0a66d8]">
           {r.marks} / {MAX_MARKS} marks · {percent}% · Grade {r.grade}
         </p>
         <p className="mt-1 text-[10px] text-[#0f172a]">Rating · {r.rating} / 5</p>
         <p className="mt-2 text-[12px] leading-relaxed text-[#0f172a]">{r.feedback}</p>
-        <span className="mt-2.5 inline-flex items-center gap-1 h-5 px-2 rounded-full bg-[#e3f5e9] text-[9.5px] font-medium text-[#15803d]">
+        <span className="mt-2.5 inline-flex items-center gap-1 h-5 px-2 rounded-full bg-[#e3f5e9] text-[10.5px] font-medium text-[#15803d]">
           <CircleCheck className="w-3 h-3" /> Reviewed
         </span>
       </section>

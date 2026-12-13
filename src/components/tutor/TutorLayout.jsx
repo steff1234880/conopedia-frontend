@@ -39,7 +39,7 @@ function Brand() {
   return (
     <div>
       <img src={canopediaWordmark} alt="Canopedia" className="h-5.5 w-auto object-contain" />
-      <p className="mt-1 text-[9.5px] font-semibold tracking-[0.05em] text-[#334155] uppercase">Tutor portal</p>
+      <p className="mt-1 text-[10.5px] font-semibold tracking-[0.05em] text-[#334155] uppercase">Tutor portal</p>
     </div>
   );
 }
@@ -157,7 +157,7 @@ function SearchBox({ onNavigate, className = '' }) {
                   <span className="block text-[12.5px] font-medium text-[#0f172a] truncate">{r.label}</span>
                   <span className="block text-[11px] text-[#64748b]">{r.meta}</span>
                 </span>
-                <span className="text-[9.5px] font-semibold uppercase tracking-wide text-[#0a66d8] bg-[#e8f1fd] rounded px-1.5 py-0.5 shrink-0">
+                <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#0a66d8] bg-[#e8f1fd] rounded px-1.5 py-0.5 shrink-0">
                   {r.group}
                 </span>
               </button>
@@ -196,7 +196,7 @@ function NotificationsButton() {
                 <button
                   type="button"
                   onClick={() => setItems((list) => list.map((n) => ({ ...n, unread: false })))}
-                  className="text-[11.5px] font-medium text-[#0a66d8] hover:underline cursor-pointer"
+                  className="relative after:absolute after:-inset-x-1 after:-inset-y-2 text-[11.5px] font-medium text-[#0a66d8] hover:underline cursor-pointer"
                 >
                   Mark all read
                 </button>
@@ -307,7 +307,7 @@ export default function TutorLayout({ page, title, onNavigate, onSignOut, header
       <div className="lg:pl-[208px]">
         {/* Top header */}
         <header className="sticky top-0 z-40 bg-white border-b border-[#e8eef6]">
-          <div className="h-14 px-4 sm:px-5 lg:px-6 flex items-center gap-2.5 sm:gap-3">
+          <div className="h-14 px-4 sm:px-5 lg:px-6 max-w-[1360px] mx-auto flex items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -332,7 +332,7 @@ export default function TutorLayout({ page, title, onNavigate, onSignOut, header
           </div>
         </header>
 
-        <main className="px-4 sm:px-5 lg:px-6 py-4 sm:py-5 max-w-[1360px]">{children}</main>
+        <main className="px-4 sm:px-5 lg:px-6 py-4 sm:py-5 max-w-[1360px] mx-auto">{children}</main>
       </div>
     </div>
   );

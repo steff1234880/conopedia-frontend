@@ -42,7 +42,7 @@ export function AvatarStack({ names = [], extra }) {
     <div className="flex items-center min-w-0">
       <div className="flex -space-x-1.5">
         {names.slice(0, 3).map((n, idx) => (
-          <InitialsAvatar key={n} name={n} index={idx} size="w-6 h-6" text="text-[9px]" ring />
+          <InitialsAvatar key={n} name={n} index={idx} size="w-6 h-6" text="text-[10px]" ring />
         ))}
       </div>
       {extra && <span className="ml-2 text-[12px] text-[#475569] truncate">{extra}</span>}
@@ -78,7 +78,7 @@ export function LinkButton({ children, onClick, icon: Icon }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0a66d8] hover:text-[#084fa8] hover:underline underline-offset-4 cursor-pointer shrink-0"
+      className="relative after:absolute after:-inset-x-1 after:-inset-y-2 inline-flex items-center gap-1 text-[12px] font-medium text-[#0a66d8] hover:text-[#084fa8] hover:underline underline-offset-4 cursor-pointer shrink-0"
     >
       {Icon && <Icon className="w-3.5 h-3.5" />}
       {children}
@@ -105,7 +105,7 @@ export function ProgressRing({ value, size = 38, stroke = 3.5 }) {
           strokeDashoffset={c * (1 - value / 100)}
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[9.5px] font-semibold text-[#0f172a]">
+      <span className="absolute inset-0 flex items-center justify-center text-[10.5px] font-semibold text-[#0f172a]">
         {value}%
       </span>
     </div>
@@ -132,7 +132,7 @@ const BADGE_TONES = {
 export function Badge({ tone = 'neutral', children, className = '' }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 px-1.5 py-[1px] rounded text-[9.5px] font-semibold uppercase tracking-wide whitespace-nowrap ${BADGE_TONES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 px-1.5 py-[1px] rounded text-[10.5px] font-semibold uppercase tracking-wide whitespace-nowrap ${BADGE_TONES[tone]} ${className}`}
     >
       {children}
     </span>
@@ -180,7 +180,7 @@ export function SecondaryButton({ children, onClick, icon: Icon, className = '',
 
 export function FilterChips({ options, value, onChange }) {
   return (
-    <div className="flex gap-1.5 overflow-x-auto pb-1 -mb-1 [scrollbar-width:none]">
+    <div className="flex gap-1.5 relative overflow-x-auto pb-1 -mb-1 [scrollbar-width:none]">
       {options.map((opt) => {
         const active = opt === value;
         return (

@@ -223,7 +223,7 @@ function AssignmentDetailsModal({ assignment: a, batch, onClose, notify, onEdit 
                     <button
                       type="button"
                       onClick={() => notify(`Reminder sent to ${pending} student${pending > 1 ? 's' : ''} (demo)`)}
-                      className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer"
+                      className="relative after:absolute after:-inset-x-1 after:-inset-y-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0a66d8] hover:underline underline-offset-4 cursor-pointer"
                     >
                       <Send className="w-3 h-3" /> Send reminder
                     </button>
