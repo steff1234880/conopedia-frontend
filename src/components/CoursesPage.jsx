@@ -33,6 +33,7 @@ export default function CoursesPage({
   onNavigateProfile,
   onBackToLearn,
   onStartAssessment,
+  onEnroll,
   onLogout,
 }) {
   const [activeTab, setActiveTab] = useState('Learn'); // Currently in Courses
@@ -494,7 +495,7 @@ export default function CoursesPage({
 
                       <button
                         type="button"
-                        onClick={() => alert(`Enrolling in ${course.title}`)}
+                        onClick={onEnroll}
                         className="px-5 py-2 rounded-full bg-[#006ee6] hover:bg-[#0060cb] text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
                       >
                         <span>Enroll now</span>

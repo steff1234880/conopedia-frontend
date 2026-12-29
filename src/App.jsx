@@ -23,6 +23,12 @@ import AssessmentQuestionsPage from './components/AssessmentQuestionsPage';
 import AssessmentResultsPage from './components/AssessmentResultsPage';
 import AssessmentReviewDashboardPage from './components/AssessmentReviewDashboardPage';
 import DedicatedReviewAnswersPage from './components/DedicatedReviewAnswersPage';
+import EnrollPage from './components/student/EnrollPage';
+import CheckoutPage from './components/student/CheckoutPage';
+import MedicalSurgicalPage from './components/student/MedicalSurgicalPage';
+import LiveClassPage from './components/student/LiveClassPage';
+import MyStudyPlanPage from './components/student/MyStudyPlanPage';
+import StudyGuidesPage from './components/student/StudyGuidesPage';
 import TutorBoard from './components/tutor/TutorBoard';
 import { TUTOR_PAGES } from './components/tutor/tutorMockData';
 import { demoAuthService } from './services/authService';
@@ -216,6 +222,20 @@ export default function App() {
       return cleanRoute;
     }
 
+    // Student course, live class, plan and guide pages
+    if (
+      [
+        'students-enroll',
+        'checkout-advanced',
+        'medical-surgical',
+        'live-class',
+        'my-study-plan',
+        'study-guide',
+      ].includes(cleanRoute)
+    ) {
+      return cleanRoute;
+    }
+
     // Default to 'welcome' only when no route or root route is specified
     return 'welcome';
   };
@@ -301,6 +321,15 @@ export default function App() {
       window.removeEventListener('popstate', syncRouteFromLocation);
     };
   }, []);
+
+  const studentNav = {
+    onNavigateHome: () => navigateTo('dashboard'),
+    onNavigateCourses: () => navigateTo('courses'),
+    onNavigatePractice: () => navigateTo('practice'),
+    onNavigateLiveClasses: () => navigateTo('live-classes'),
+    onNavigateStudySchedule: () => navigateTo('study-schedule'),
+    onNavigateProfile: () => navigateTo('profile'),
+  };
 
   return (
     <main>
@@ -406,6 +435,7 @@ export default function App() {
       {/* 5. Student Dashboard */}
       {currentRoute === 'dashboard' && (
         <StudentDashboard
+          onEnroll={() => navigateTo('students-enroll')}
           onNavigateCourses={() => navigateTo('courses')}
           onNavigatePractice={() => navigateTo('practice')}
           onNavigateLiveClasses={() => navigateTo('live-classes')}
@@ -433,7 +463,7 @@ export default function App() {
           onNavigateLiveClasses={() => navigateTo('live-classes')}
           onNavigateProfile={() => navigateTo('profile')}
           onSeeAllCourses={() => navigateTo('all-courses')}
-          onStartAssessment={handleOpenExamIntroduction}
+          onEnroll={() => navigateTo('students-enroll')}
         />
       )}
 
@@ -445,6 +475,7 @@ export default function App() {
           onNavigateLiveClasses={() => navigateTo('live-classes')}
           onNavigateProfile={() => navigateTo('profile')}
           onBackToLearn={() => navigateTo('courses')}
+          onEnroll={() => navigateTo('students-enroll')}
           onStartAssessment={handleOpenExamIntroduction}
           onLogout={() => {
             demoAuthService.logout();
@@ -456,6 +487,7 @@ export default function App() {
       {/* 7. Live Classes Page */}
       {currentRoute === 'live-classes' && (
         <LiveClassesPage
+          onJoinClass={() => navigateTo('live-class')}
           onNavigateHome={() => navigateTo('dashboard')}
           onNavigateCourses={() => navigateTo('courses')}
           onNavigatePractice={() => navigateTo('practice')}
@@ -662,9 +694,29 @@ export default function App() {
           onNavigatePractice={() => navigateTo('practice')}
           onNavigateLiveClasses={() => navigateTo('live-classes')}
           onNavigateProfile={() => navigateTo('profile')}
-          onConfigureStudyPlan={() => navigateTo('study-schedule')}
+          onConfigureStudyPlan={() => navigateTo('my-study-plan')}
         />
       )}
+
+      {/* 10e. Student course, live class, plan and guide pages (UI only, mock data) */}
+      {currentRoute === 'students-enroll' && (
+        <EnrollPage
+          nav={studentNav}
+          onEnroll={() => navigateTo('checkout-advanced')}
+          onExploreSyllabus={() => navigateTo('medical-surgical')}
+        />
+      )}
+      {currentRoute === 'checkout-advanced' && (
+        <CheckoutPage
+          nav={studentNav}
+          onBackToCourse={() => navigateTo('students-enroll')}
+          onPay={() => navigateTo('medical-surgical')}
+        />
+      )}
+      {currentRoute === 'medical-surgical' && <MedicalSurgicalPage nav={studentNav} />}
+      {currentRoute === 'live-class' && <LiveClassPage nav={studentNav} />}
+      {currentRoute === 'my-study-plan' && <MyStudyPlanPage nav={studentNav} />}
+      {currentRoute === 'study-guide' && <StudyGuidesPage nav={studentNav} />}
 
       {/* 11. Tutor Board (UI only, mock data) */}
       {currentRoute.startsWith('tutor/') && (

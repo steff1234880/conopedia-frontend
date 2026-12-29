@@ -29,7 +29,7 @@ export default function StudentLearnPage({
   onNavigateLiveClasses,
   onNavigateProfile,
   onSeeAllCourses,
-  onStartAssessment,
+  onEnroll,
 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTopicFilter, setActiveTopicFilter] = useState('All');
@@ -448,13 +448,7 @@ export default function StudentLearnPage({
 
                     <button
                       type="button"
-                      onClick={() => {
-                        if (onStartAssessment) {
-                          onStartAssessment({ title: course.title, returnRoute: 'courses' });
-                        } else if (onSeeAllCourses) {
-                          onSeeAllCourses();
-                        }
-                      }}
+                      onClick={onEnroll}
                       className="px-3.5 py-1.5 rounded-full bg-[#006ee6] hover:bg-[#0058c9] text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition"
                     >
                       <span>Enroll now</span>

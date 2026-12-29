@@ -24,6 +24,7 @@ export default function LiveClassesPage({
   onNavigateCourses,
   onNavigatePractice,
   onNavigateProfile,
+  onJoinClass,
   onLogout,
 }) {
   const [activeTab, setActiveTab] = useState('Live Classes');
@@ -406,7 +407,7 @@ export default function LiveClassesPage({
                         {isLive ? (
                           <button
                             type="button"
-                            onClick={() => alert(`Joining live session: ${card.title}`)}
+                            onClick={onJoinClass}
                             className="px-3 py-1 rounded-full bg-[#ef4444] hover:bg-[#dc2626] text-white text-[11px] font-semibold transition shadow-xs cursor-pointer shrink-0"
                           >
                             Join class

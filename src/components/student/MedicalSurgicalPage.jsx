@@ -1,0 +1,188 @@
+import React, { useState } from 'react';
+import {
+  BookOpen, ClipboardList, Clock3, Download, Filter, Headphones, Play, Video,
+} from 'lucide-react';
+import StudentPageShell, { Breadcrumb, CONTAINER, useNotice } from './StudentPageShell';
+
+const CHAPTERS = [
+  { id: '01', title: 'Fundamentals', time: '2h 45m', status: 'Completed' },
+  { id: '02', title: 'Patient safety', time: '3h 10m' },
+  { id: '03', title: 'Cardiovascular care', time: '4h 20m', status: 'In Progress' },
+  { id: '04', title: 'Respiratory disorders & ventilation', time: '3h 45m' },
+  { id: '05', title: 'Neurological assessment & stroke care', time: '2h 50m' },
+];
+
+const CONTENT = [
+  [ClipboardList, 4, 'assessments', 'bg-[#eaf7ff] text-[#0369a1]'],
+  [Video, 8, 'video lessons', 'bg-[#f5eaff] text-[#9333ea]'],
+  [Headphones, 1, 'audio lesson', 'bg-[#fff1e8] text-[#e5482d]'],
+  [BookOpen, 5, 'reading lessons', 'bg-[#e8f6ff] text-[#0058be]'],
+];
+
+const STATUS_STYLE = {
+  Completed: 'bg-[#ecfdf5] text-[#059669]',
+  'In Progress': 'bg-[#eff6ff] text-[#0062cc]',
+};
+
+const FILTERS = ['All', 'Completed', 'In Progress', 'Not started'];
+const CARD = 'bg-white rounded-2xl border border-[#e1eaf5] shadow-[0_1px_3px_rgba(11,28,48,0.04)]';
+
+function BookTile({ highlighted = false, className = 'w-10 h-10' }) {
+  return (
+    <span className={`${className} rounded-xl border flex items-center justify-center shrink-0 ${highlighted ? 'bg-[#eff6ff] border-[#cfe3ff] text-[#0062cc]' : 'bg-[#f8fafc] border-[#e8eef5] text-[#334155]'}`}>
+      <BookOpen className="w-[18px] h-[18px]" />
+    </span>
+  );
+}
+
+export default function MedicalSurgicalPage({ nav }) {
+  const [openIds, setOpenIds] = useState([]);
+  const [filter, setFilter] = useState('All');
+  const [notice, showNotice] = useNotice();
+
+  const visible = CHAPTERS.filter((c) => filter === 'All' || (c.status || 'Not started') === filter);
+  const allOpen = visible.length > 0 && visible.every((c) => openIds.includes(c.id));
+  const toggle = (id) =>
+    setOpenIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+
+  const resources = [
+    { title: 'Med-Surg Study Guide', meta: 'PDF · 2.4 MB', icon: Download, action: 'Download' },
+    { title: 'Cardiovascular case review', meta: 'Video · 12 min', icon: Play, action: 'Play' },
+    { title: 'Pharmacology practice set', meta: 'Quiz · 10 questions', onClick: nav.onNavigatePractice },
+    { title: 'Electrolyte Cheat Sheet', meta: 'Quick Reference · 1.1 MB', icon: Download, action: 'Download' },
+  ];
+
+  return (
+    <StudentPageShell activeNav="Learn" nav={nav} notice={notice}>
+      <main className={`${CONTAINER} pt-5`}>
+        <Breadcrumb
+          items={[
+            { label: 'Courses', onClick: nav.onNavigateCourses },
+            { label: 'NCLEX-RN Core', onClick: nav.onNavigateCourses },
+            { label: 'Advanced Med-Surgical Nursing' },
+          ]}
+        />
+        <h1 className="mt-3 text-[28px] md:text-[36px] leading-[1.25] font-bold tracking-[-0.02em]">Advanced Med-Surgical Nursing</h1>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-[#64748b]">
+          <span className="px-2.5 py-0.5 rounded-full border border-[#cfe3ff] bg-[#eff6ff] text-[#0062cc] font-semibold">NCLEX-RN Prep</span>
+          <span className="flex items-center gap-1.5"><Clock3 className="w-3.5 h-3.5" /> 60 Hours of Guided Content</span>
+          <span className="flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5" /> 24 Chapters</span>
+        </div>
+
+        <div className="mt-7 grid lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)] gap-8 items-start">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-center gap-3 text-[22px] md:text-[24px] leading-8 font-bold tracking-[-0.02em]">
+                Course content
+                <span className="px-2.5 py-0.5 rounded-full bg-[#f1f5fb] text-[13px] leading-5 font-medium tracking-normal text-[#475569]">24 chapters</span>
+              </h2>
+              <div className="flex gap-2 text-[12px] font-medium">
+                <button
+                  type="button"
+                  onClick={() => setOpenIds(allOpen ? [] : visible.map((c) => c.id))}
+                  className="h-[30px] px-3 rounded-lg bg-white border border-[#e1eaf5] hover:bg-[#f8fafc] cursor-pointer"
+                >
+                  {allOpen ? 'Collapse all' : 'Expand all'}
+                </button>
+                <span className="relative inline-flex items-center gap-1.5 h-[30px] px-3 rounded-lg bg-white border border-[#e1eaf5] hover:bg-[#f8fafc] focus-within:ring-2 focus-within:ring-[#0058be]">
+                  <Filter className="w-3.5 h-3.5" /> {filter === 'All' ? 'Filter' : filter}
+                  <select
+                    aria-label="Filter chapters by status"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                    className="absolute inset-0 w-full opacity-0 cursor-pointer"
+                  >
+                    {FILTERS.map((f) => <option key={f}>{f}</option>)}
+                  </select>
+                </span>
+              </div>
+            </div>
+
+            <ol className="mt-4 space-y-[14px]">
+              {visible.map((chapter) => {
+                const isOpen = openIds.includes(chapter.id);
+                const isDone = chapter.status === 'Completed';
+                return (
+                  <li key={chapter.id} className={`${CARD} ${isDone ? '!border-[#a9cffb]' : ''}`}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => toggle(chapter.id)}
+                      className="w-full min-h-[100px] p-4 md:px-5 flex items-center gap-3 md:gap-4 text-left cursor-pointer"
+                    >
+                      <BookTile highlighted={isDone} className="w-11 h-11" />
+                      <span className="flex-1 min-w-0">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="text-[16px] md:text-[18px] leading-6 font-semibold">{chapter.id} {chapter.title}</span>
+                          {chapter.status && <span className={`px-2 py-0.5 rounded text-[10.5px] font-semibold ${STATUS_STYLE[chapter.status]}`}>{chapter.status}</span>}
+                        </span>
+                        <span className="mt-2 flex flex-wrap gap-2">
+                          {CONTENT.map(([Icon, count, label, style]) => (
+                            <span key={label} title={`${count} ${label}`} className={`inline-flex items-center gap-1.5 h-6 px-2 rounded-full text-[12px] font-medium ${style}`}>
+                              <Icon className="w-3.5 h-3.5" aria-label={label} /> {count}
+                            </span>
+                          ))}
+                        </span>
+                      </span>
+                      <span className="text-[12px] text-[#94a3b8] whitespace-nowrap">{chapter.time}</span>
+                    </button>
+                    {isOpen && (
+                      <p className="mx-4 md:mx-5 py-3 border-t border-[#eef2f7] text-[13px] leading-5 text-[#475569]">
+                        {CONTENT.map(([, count, label]) => `${count} ${label}`).join(' · ')}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+              {visible.length === 0 && <li className={`${CARD} p-5 text-[14px] text-[#475569]`}>No chapters match this filter.</li>}
+            </ol>
+
+            <div className="mt-14 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[22px] md:text-[24px] leading-8 font-bold tracking-[-0.02em]">Notes &amp; resources</h2>
+              <span className="text-[12px] text-[#64748b]">Download for offline revision</span>
+            </div>
+            <ul className="mt-3 grid sm:grid-cols-2 gap-[14px]">
+              {resources.map(({ title, meta, icon: Icon, action, onClick }) => (
+                <li key={title} className={`${CARD} min-h-[74px] px-4 py-3 flex items-center gap-3`}>
+                  <BookTile />
+                  <span className="flex-1 min-w-0">
+                    <strong className="block text-[14px] leading-5 font-semibold">{title}</strong>
+                    <span className="text-[12px] text-[#94a3b8]">{meta}</span>
+                  </span>
+                  {onClick ? (
+                    <button type="button" onClick={onClick} className="h-7 px-3 rounded-lg bg-[#eff6ff] text-[#0062cc] text-[12px] font-semibold cursor-pointer">Start</button>
+                  ) : (
+                    <button type="button" aria-label={`${action} ${title}`} onClick={() => showNotice(`${title} isn’t available yet.`)} className="p-2 text-[#64748b] hover:text-[#0062cc] cursor-pointer">
+                      <Icon className={`w-[18px] h-[18px] ${action === 'Play' ? 'fill-current' : ''}`} />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <aside className={`${CARD} p-6`}>
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#eef2f7]">
+              <h2 className="text-[12px] font-medium tracking-wide text-[#64748b]">COURSE LEAD FACULTY</h2>
+              <span className="px-2 py-0.5 rounded-full bg-[#eaf5ff] text-[#0062cc] text-[11px] font-semibold whitespace-nowrap">Verified Mentor</span>
+            </div>
+            <div className="mt-4 flex items-center gap-3">
+              <span className="w-12 h-12 rounded-full bg-[#f59e0b] text-white text-[16px] font-semibold flex items-center justify-center shrink-0">SC</span>
+              <div>
+                <p className="text-[16px] leading-6 font-semibold">Dr. Sarah Chen</p>
+                <p className="text-[12px] text-[#64748b]">DNP, RN, CCRN · 14 yrs ICU lead</p>
+              </div>
+            </div>
+            <p className="mt-4 text-[12px] leading-[19px] text-[#475569]">
+              Former Cardiovascular Intensive Care Nurse Specialist with Johns Hopkins Health System.
+              Specialized in NGN clinical priority reasoning.
+            </p>
+            <button type="button" onClick={() => showNotice('Messaging Dr. Chen isn’t available yet.')} className="mt-3 w-full h-9 rounded-xl border border-[#e1eaf5] bg-[#f8fafc] hover:bg-[#eff4ff] text-[12px] font-semibold cursor-pointer">
+              Ask Dr. Chen a Question
+            </button>
+          </aside>
+        </div>
+      </main>
+    </StudentPageShell>
+  );
+}

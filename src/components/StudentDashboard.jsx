@@ -52,6 +52,7 @@ export default function StudentDashboard({
   onNavigateProfile,
   onStartAssessment,
   onViewResults,
+  onEnroll,
   onLogout 
 }) {
   const [activeTab, setActiveTab] = useState('Home');
@@ -585,6 +586,7 @@ export default function StudentDashboard({
 
                     <button
                       type="button"
+                      onClick={onEnroll}
                       className="px-3.5 py-1.5 rounded-full bg-[#006ee6] hover:bg-[#0060cb] text-white text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
                     >
                       <span>Enroll now</span>
@@ -635,6 +637,7 @@ export default function StudentDashboard({
 
                     <button
                       type="button"
+                      onClick={onEnroll}
                       className="px-3.5 py-1.5 rounded-full bg-[#006ee6] hover:bg-[#0060cb] text-white text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
                     >
                       <span>Enroll now</span>
