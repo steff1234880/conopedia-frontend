@@ -13,7 +13,7 @@ import { MobileTopHeader, MobileBottomNav } from '../MobileNavigation';
  */
 export const CONTAINER = 'w-full max-w-[1440px] mx-auto px-5 md:px-8 lg:px-12 xl:px-20';
 
-const MOBILE_TABS = { Learn: 'Learn', Practice: 'Practice', 'Live Classes': 'Live' };
+const MOBILE_TABS = { Home: 'Home', Learn: 'Learn', Practice: 'Practice', 'Live Classes': 'Live' };
 
 export default function StudentPageShell({ activeNav, nav, notice, children }) {
   const links = [

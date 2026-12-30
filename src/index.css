@@ -13,6 +13,20 @@
   }
 }
 
+/* Dark mode colours are generated from the page colours by darkTheme.js */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark img[src*="canopedia-wordmark"] {
+  filter: brightness(1.35);
+}
+
+/* Navy buttons mark the selected option, so they need to stand out from the dark page */
+html.dark button.bg-\[\#0f172a\] {
+  background-color: #006ee6;
+}
+
 @layer utilities {
   /* Global platform container enforcing 92% width on desktop to prevent excessive side gaps */
   .platform-container {

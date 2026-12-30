@@ -35,12 +35,13 @@ export default function MySpaceProfilePage({
   onNavigateCourses, 
   onNavigatePractice, 
   onNavigateLiveClasses, 
-  onLogout 
+  onLogout,
+  darkMode,
+  onDarkModeChange
 }) {
   const [activeTab, setActiveTab] = useState('Home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
 
   // Profile Information State
   const [profile, setProfile] = useState({
@@ -421,7 +422,8 @@ export default function MySpaceProfilePage({
               <div className="flex items-center p-0.5 rounded-full bg-[#f1f5f9] border border-[#e2e8f0]">
                 <button
                   type="button"
-                  onClick={() => setDarkMode(false)}
+                  aria-pressed={!darkMode}
+                  onClick={() => onDarkModeChange(false)}
                   className={`p-1.5 rounded-full transition cursor-pointer ${
                     !darkMode ? 'bg-[#006ee6] text-white shadow-xs' : 'text-[#64748b] hover:text-[#0f172a]'
                   }`}
@@ -431,7 +433,8 @@ export default function MySpaceProfilePage({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setDarkMode(true)}
+                  aria-pressed={darkMode}
+                  onClick={() => onDarkModeChange(true)}
                   className={`p-1.5 rounded-full transition cursor-pointer ${
                     darkMode ? 'bg-[#006ee6] text-white shadow-xs' : 'text-[#64748b] hover:text-[#0f172a]'
                   }`}

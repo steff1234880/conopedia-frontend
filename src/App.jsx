@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import WelcomePage from './components/WelcomePage';
 import SignUpStep1 from './components/SignUpStep1';
 import SignUpProgramSelection from './components/SignUpProgramSelection';
@@ -23,16 +23,37 @@ import AssessmentQuestionsPage from './components/AssessmentQuestionsPage';
 import AssessmentResultsPage from './components/AssessmentResultsPage';
 import AssessmentReviewDashboardPage from './components/AssessmentReviewDashboardPage';
 import DedicatedReviewAnswersPage from './components/DedicatedReviewAnswersPage';
+import EnrolledDashboard from './components/student/EnrolledDashboard';
 import EnrollPage from './components/student/EnrollPage';
 import CheckoutPage from './components/student/CheckoutPage';
 import MedicalSurgicalPage from './components/student/MedicalSurgicalPage';
 import LiveClassPage from './components/student/LiveClassPage';
 import MyStudyPlanPage from './components/student/MyStudyPlanPage';
 import StudyGuidesPage from './components/student/StudyGuidesPage';
+import CourseProgressPage from './components/student/CourseProgressPage';
+import LessonPage from './components/student/LessonPage';
+import VideoLessonPage from './components/student/VideoLessonPage';
+import ReadingLessonPage from './components/student/ReadingLessonPage';
+import AudioLessonPage from './components/student/AudioLessonPage';
 import TutorBoard from './components/tutor/TutorBoard';
 import { TUTOR_PAGES } from './components/tutor/tutorMockData';
 import { demoAuthService } from './services/authService';
 import { getLatestAssessmentResult } from './services/assessmentService';
+
+const THEME_STORAGE_KEY = 'canopedia_theme';
+
+// Theme is a student setting, so sign-in pages and the Tutor Board always stay light.
+const LIGHT_ONLY_ROUTES = [
+  'welcome',
+  'signup',
+  'your-program',
+  'registration-complete',
+  'login',
+  'forgot-password',
+  'reset-password',
+  'password-reset-success',
+  'otp-verification',
+];
 
 /**
  * Canopedia Application Router
@@ -222,6 +243,10 @@ export default function App() {
       return cleanRoute;
     }
 
+    if (cleanRoute === 'fundamental' || cleanRoute === 'course-lesson') {
+      return 'fundamentals';
+    }
+
     // Student course, live class, plan and guide pages
     if (
       [
@@ -229,8 +254,14 @@ export default function App() {
         'checkout-advanced',
         'medical-surgical',
         'live-class',
+        'class-recording',
         'my-study-plan',
         'study-guide',
+        'course-progress',
+        'fundamentals',
+        'video-lesson',
+        'reading-lesson',
+        'audio-lesson',
       ].includes(cleanRoute)
     ) {
       return cleanRoute;
@@ -262,6 +293,30 @@ export default function App() {
       return null;
     }
   });
+
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  const changeDarkMode = (isDark) => {
+    setDarkMode(isDark);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const showDark =
+    darkMode && !LIGHT_ONLY_ROUTES.includes(currentRoute) && !currentRoute.startsWith('tutor/');
+
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', showDark);
+  }, [showDark]);
 
   const navigateTo = (route) => {
     setCurrentRoute(route);
@@ -320,7 +375,8 @@ export default function App() {
       window.removeEventListener('hashchange', syncRouteFromLocation);
       window.removeEventListener('popstate', syncRouteFromLocation);
     };
-  }, []);
+    // No dependency list: re-subscribe each render so the listener always knows the current routes.
+  });
 
   const studentNav = {
     onNavigateHome: () => navigateTo('dashboard'),
@@ -329,6 +385,16 @@ export default function App() {
     onNavigateLiveClasses: () => navigateTo('live-classes'),
     onNavigateStudySchedule: () => navigateTo('study-schedule'),
     onNavigateProfile: () => navigateTo('profile'),
+  };
+
+  // Steps of the Fundamentals lesson; the quiz uses the existing assessment flow.
+  const lessonNav = {
+    onOpenCourse: () => navigateTo('course-progress'),
+    onOpenLesson: () => navigateTo('fundamentals'),
+    onOpenItem: (item) => {
+      if (item === 'quiz') handleOpenExamIntroduction({ title: 'RECOGNITION PRACTICE', returnRoute: 'fundamentals' });
+      else navigateTo(`${item}-lesson`);
+    },
   };
 
   return (
@@ -432,8 +498,23 @@ export default function App() {
         />
       )}
 
-      {/* 5. Student Dashboard */}
-      {currentRoute === 'dashboard' && (
+      {/* 5. Student Dashboard: enrolled students get their course home, new students the starter one */}
+      {currentRoute === 'dashboard' && demoAuthService.isEnrolled() && (
+        <EnrolledDashboard
+          nav={studentNav}
+          hasExamResult={Boolean(latestAssessmentResult)}
+          onOpenCourse={lessonNav.onOpenCourse}
+          onOpenActivity={() => navigateTo('my-study-plan')}
+          onOpenGuides={() => navigateTo('study-guide')}
+          onOpenTutorials={() => navigateTo('free-tutorials')}
+          onOpenResults={() => navigateTo('assessment-results')}
+          onReviewAnswers={() => {
+            setReviewQuestionIndex(0);
+            navigateTo('review-answers');
+          }}
+        />
+      )}
+      {currentRoute === 'dashboard' && !demoAuthService.isEnrolled() && (
         <StudentDashboard
           onEnroll={() => navigateTo('students-enroll')}
           onNavigateCourses={() => navigateTo('courses')}
@@ -463,6 +544,7 @@ export default function App() {
           onNavigateLiveClasses={() => navigateTo('live-classes')}
           onNavigateProfile={() => navigateTo('profile')}
           onSeeAllCourses={() => navigateTo('all-courses')}
+          onOpenFundamentals={lessonNav.onOpenLesson}
           onEnroll={() => navigateTo('students-enroll')}
         />
       )}
@@ -488,6 +570,7 @@ export default function App() {
       {currentRoute === 'live-classes' && (
         <LiveClassesPage
           onJoinClass={() => navigateTo('live-class')}
+          onViewClass={() => navigateTo('class-recording')}
           onNavigateHome={() => navigateTo('dashboard')}
           onNavigateCourses={() => navigateTo('courses')}
           onNavigatePractice={() => navigateTo('practice')}
@@ -677,13 +760,7 @@ export default function App() {
 
       {/* 10c. Free Tutorials Page (UI Only) */}
       {currentRoute === 'free-tutorials' && (
-        <FreeTutorialsPage
-          onNavigateHome={() => navigateTo('dashboard')}
-          onNavigateCourses={() => navigateTo('courses')}
-          onNavigatePractice={() => navigateTo('practice')}
-          onNavigateLiveClasses={() => navigateTo('live-classes')}
-          onNavigateProfile={() => navigateTo('profile')}
-        />
+        <FreeTutorialsPage nav={studentNav} />
       )}
 
       {/* 10d. Study Plan Page (UI Only) */}
@@ -710,11 +787,39 @@ export default function App() {
         <CheckoutPage
           nav={studentNav}
           onBackToCourse={() => navigateTo('students-enroll')}
-          onPay={() => navigateTo('medical-surgical')}
+          onPay={() => {
+            demoAuthService.markEnrolled();
+            navigateTo('medical-surgical');
+          }}
         />
       )}
-      {currentRoute === 'medical-surgical' && <MedicalSurgicalPage nav={studentNav} />}
+      {currentRoute === 'medical-surgical' && (
+        <MedicalSurgicalPage
+          nav={studentNav}
+          onViewProgress={lessonNav.onOpenCourse}
+          onOpenLesson={lessonNav.onOpenLesson}
+        />
+      )}
+      {currentRoute === 'course-progress' && (
+        <CourseProgressPage
+          nav={studentNav}
+          onOpenCourse={() => navigateTo('medical-surgical')}
+          onOpenLesson={lessonNav.onOpenLesson}
+          onOpenGuides={() => navigateTo('study-guide')}
+        />
+      )}
+      {currentRoute === 'fundamentals' && (
+        <LessonPage nav={studentNav} onBack={lessonNav.onOpenCourse} onOpenItem={lessonNav.onOpenItem} />
+      )}
+      {currentRoute === 'video-lesson' && (
+        <VideoLessonPage nav={studentNav} onBack={lessonNav.onOpenLesson} onOpenItem={lessonNav.onOpenItem} />
+      )}
+      {currentRoute === 'reading-lesson' && <ReadingLessonPage nav={studentNav} {...lessonNav} />}
+      {currentRoute === 'audio-lesson' && <AudioLessonPage nav={studentNav} {...lessonNav} />}
       {currentRoute === 'live-class' && <LiveClassPage nav={studentNav} />}
+      {currentRoute === 'class-recording' && (
+        <LiveClassPage nav={studentNav} completed onOpenMaterials={() => navigateTo('study-guide')} />
+      )}
       {currentRoute === 'my-study-plan' && <MyStudyPlanPage nav={studentNav} />}
       {currentRoute === 'study-guide' && <StudyGuidesPage nav={studentNav} />}
 
@@ -730,6 +835,8 @@ export default function App() {
       {/* 10. My Space - Profile Page */}
       {currentRoute === 'profile' && (
         <MySpaceProfilePage
+          darkMode={darkMode}
+          onDarkModeChange={changeDarkMode}
           onNavigateHome={() => navigateTo('dashboard')}
           onNavigateCourses={() => navigateTo('courses')}
           onNavigatePractice={() => navigateTo('practice')}

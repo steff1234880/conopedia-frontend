@@ -25,6 +25,7 @@ export default function LiveClassesPage({
   onNavigatePractice,
   onNavigateProfile,
   onJoinClass,
+  onViewClass,
   onLogout,
 }) {
   const [activeTab, setActiveTab] = useState('Live Classes');
@@ -164,6 +165,28 @@ export default function LiveClassesPage({
       ]
     }
   ];
+
+  const completedSessions = [
+    {
+      group: 'Tuesday — Oct 29 (1 session)',
+      dateKey: 'completed',
+      isToday: false,
+      items: [
+        {
+          id: 'completed-1',
+          time: '10:00 – 11:00 AM',
+          status: 'COMPLETED',
+          statusType: 'completed',
+          title: 'Pharmacology Review Session',
+          instructor: 'Dr. Jenkins, PhD',
+          timingNote: '60 minute class',
+          footerMeta: 'No recording available',
+          avatar: instructorJenkins,
+        },
+      ]
+    }
+  ];
+  const visibleSessions = filterTab === 'Completed' ? completedSessions : sessions;
 
   return (
     <div className="min-h-screen w-full bg-[#f5f8fb] md:bg-[#f8fafc] text-[#1e2733] font-sans selection:bg-[#006ee6] selection:text-white pb-28 md:pb-24">
@@ -330,7 +353,7 @@ export default function LiveClassesPage({
           ========================================================================
         */}
         <div className="space-y-7">
-          {sessions.map((sessionGroup, gIdx) => (
+          {visibleSessions.map((sessionGroup, gIdx) => (
             <section key={gIdx} className="space-y-3 text-left">
               
               {/* Group Title with Bullet & Line */}
@@ -348,6 +371,7 @@ export default function LiveClassesPage({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-3.5 sm:gap-4">
                 {sessionGroup.items.map((card) => {
                   const isLive = card.statusType === 'live';
+                  const isCompleted = card.statusType === 'completed';
                   const isReminderActive = reminders[card.id];
 
                   return (
@@ -367,6 +391,10 @@ export default function LiveClassesPage({
                           {isLive ? (
                             <span className="px-1.5 py-0.5 rounded-full bg-[#fef2f2] text-[#ef4444] text-[9px] font-extrabold tracking-wider uppercase">
                               LIVE
+                            </span>
+                          ) : isCompleted ? (
+                            <span className="px-1.5 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] text-[9px] font-extrabold tracking-wider uppercase">
+                              COMPLETED
                             </span>
                           ) : (
                             <span className="px-1.5 py-0.5 rounded-full bg-[#f0f9ff] text-[#0284c7] text-[9px] font-extrabold tracking-wider uppercase">
@@ -411,6 +439,14 @@ export default function LiveClassesPage({
                             className="px-3 py-1 rounded-full bg-[#ef4444] hover:bg-[#dc2626] text-white text-[11px] font-semibold transition shadow-xs cursor-pointer shrink-0"
                           >
                             Join class
+                          </button>
+                        ) : isCompleted ? (
+                          <button
+                            type="button"
+                            onClick={onViewClass}
+                            className="px-3 py-1 rounded-full bg-[#006ee6] hover:bg-[#0058be] text-white text-[11px] font-semibold transition shadow-xs cursor-pointer shrink-0"
+                          >
+                            View class
                           </button>
                         ) : (
                           <button

@@ -30,11 +30,15 @@ const TABS = [
   { id: 'saved', label: 'Saved guides', count: 11 },
 ];
 
+// Compact type scale, same as Enroll and Checkout: 24 title, 18 section, 14 card heading,
+// 13 body, 12 supporting, 10 label.
+const SECTION_TITLE = 'text-[17px] leading-6 md:text-[18px] font-bold tracking-[-0.01em]';
+const WORD_GAP = '[word-spacing:1.25px] [&_button]:[word-spacing:1.25px]';
 const CARD = 'bg-white rounded-2xl shadow-[0_1px_3px_rgba(11,28,48,0.05)]';
 
 function PdfThumb({ small = false }) {
   return (
-    <span aria-hidden="true" className={`${small ? 'w-[30px] h-[38px] p-1 rounded text-[5px]' : 'w-16 h-20 p-2.5 rounded-xl text-[10px]'} border border-[#b9dcf7] bg-gradient-to-b from-[#eef7ff] to-[#dfefff] flex flex-col shrink-0 font-bold leading-none`}>
+    <span aria-hidden="true" className={`${small ? 'w-[26px] h-[32px] p-[3px] rounded text-[4.5px]' : 'w-12 h-[60px] p-2 rounded-lg text-[8px]'} border border-[#b9dcf7] bg-gradient-to-b from-[#eef7ff] to-[#dfefff] flex flex-col shrink-0 font-bold leading-none`}>
       <span className="text-[#e11d48]">PDF</span>
       <span className="mt-auto text-[#1e4fa3] whitespace-nowrap">ABG 01</span>
       <span className={`mt-1 bg-[#3b82f6] rounded ${small ? 'h-0.5' : 'h-1'}`} />
@@ -45,30 +49,30 @@ function PdfThumb({ small = false }) {
 
 function GuideList({ title, count, saved, onToggleSaved, onOpen }) {
   return (
-    <div className="mt-7 grid lg:grid-cols-[minmax(0,2.09fr)_minmax(0,1fr)] gap-8 items-start">
+    <div className="mt-4 grid lg:grid-cols-[minmax(0,2.09fr)_minmax(0,1fr)] gap-5 items-start">
       <section className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2.5 text-[20px] leading-7 font-semibold">{title} <span className="px-2.5 py-0.5 rounded-full bg-[#dfeaff] text-[#0058be] text-[12px] leading-4 font-semibold">{count} guides</span></h2>
+          <h2 className={`flex items-center gap-2 ${SECTION_TITLE}`}>{title} <span className="px-2.5 py-0.5 rounded-full bg-[#dfeaff] text-[#0058be] text-[11px] leading-4 font-semibold tracking-normal whitespace-nowrap">{count} guides</span></h2>
           <span className="text-[12px] text-[#94a3b8]">Synced across mobile and desktop</span>
         </div>
-        <ul className="mt-4 space-y-4">
+        <ul className="mt-3 space-y-2.5">
           {GUIDES.map((g) => {
             const isSaved = saved.includes(g.id);
             return (
-              <li key={g.id} className={`${CARD} border border-[#e3ecf6] p-4 md:p-5 flex flex-col sm:flex-row sm:items-center gap-4`}>
-                <div className="flex items-center gap-4 flex-1 min-w-0">
+              <li key={g.id} className={`${CARD} border border-[#e3ecf6] p-3 md:px-4 flex flex-col sm:flex-row sm:items-center gap-3`}>
+                <div className="flex items-center gap-3 flex-1 min-w-0">
                   <PdfThumb />
                   <div className="min-w-0">
-                    <p className="flex flex-wrap items-center gap-2.5 text-[13px] leading-5 text-[#475569]"><span className={`px-2 rounded font-semibold text-[12px] leading-5 ${g.tag}`}>{g.category}</span><span aria-hidden="true" className="w-1 h-1 rounded-full bg-[#cbd5e1]" />{g.topic}</p>
-                    <h3 className="mt-1 text-[17px] md:text-[18px] leading-7 font-semibold">{g.title}</h3>
-                    <p className="flex flex-wrap items-center gap-x-3 text-[13px] leading-5 text-[#64748b]"><span className={`flex items-center gap-1.5 ${g.id === 'abg' ? 'text-[#0062cc]' : 'text-[#334155]'}`}><Clock className="w-3 h-3" /> {g.opened}</span><span aria-hidden="true" className="w-1 h-1 rounded-full bg-[#64748b]" />{g.pages} Pages</p>
+                    <p className="flex flex-wrap items-center gap-2 text-[12px] leading-4 text-[#475569]"><span className={`px-2 rounded font-semibold text-[10px] leading-[18px] ${g.tag}`}>{g.category}</span><span aria-hidden="true" className="w-1 h-1 rounded-full bg-[#cbd5e1]" />{g.topic}</p>
+                    <h3 className="mt-0.5 text-[14px] leading-5 font-semibold">{g.title}</h3>
+                    <p className="flex flex-wrap items-center gap-x-2.5 text-[12px] leading-[17px] text-[#64748b]"><span className={`flex items-center gap-1.5 ${g.id === 'abg' ? 'text-[#0062cc]' : 'text-[#334155]'}`}><Clock className="w-3 h-3" /> {g.opened}</span><span aria-hidden="true" className="w-1 h-1 rounded-full bg-[#64748b]" />{g.pages} Pages</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <button type="button" aria-pressed={isSaved} aria-label={`${isSaved ? 'Unsave' : 'Save'} ${g.title}`} onClick={() => onToggleSaved(g.id)} className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 cursor-pointer ${isSaved ? 'bg-[#e8fbf1] border-[#a7e8c8] text-[#059669]' : 'bg-[#f8fafc] border-[#e2e8f0] text-[#475569]'}`}>
-                    {isSaved ? <Check className="w-[18px] h-[18px]" /> : <BookmarkPlus className="w-[18px] h-[18px]" />}
+                <div className="flex items-center gap-2.5">
+                  <button type="button" aria-pressed={isSaved} aria-label={`${isSaved ? 'Unsave' : 'Save'} ${g.title}`} onClick={() => onToggleSaved(g.id)} className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 cursor-pointer ${isSaved ? 'bg-[#e8fbf1] border-[#a7e8c8] text-[#059669]' : 'bg-[#f8fafc] border-[#e2e8f0] text-[#475569]'}`}>
+                    {isSaved ? <Check className="w-4 h-4" /> : <BookmarkPlus className="w-4 h-4" />}
                   </button>
-                  <button type="button" onClick={() => onOpen(g.title)} className="flex-1 sm:flex-none h-9 sm:h-8 px-4 rounded-[10px] bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-[13px] font-semibold flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">Open PDF <ExternalLink className="w-3.5 h-3.5" /></button>
+                  <button type="button" onClick={() => onOpen(g.title)} className="flex-1 sm:flex-none h-8 px-3.5 rounded-[10px] bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-[12px] font-semibold flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">Open PDF <ExternalLink className="w-3.5 h-3.5" /></button>
                 </div>
               </li>
             );
@@ -76,14 +80,14 @@ function GuideList({ title, count, saved, onToggleSaved, onOpen }) {
         </ul>
       </section>
 
-      <aside className={`${CARD} border border-[#e3ecf6] p-6`}>
+      <aside className={`${CARD} border border-[#e3ecf6] p-4`}>
         <div className="flex items-center gap-3">
           <PdfThumb />
-          <div><h2 className="text-[16px] leading-6 font-semibold">Offline Clinical Bundle</h2><p className="text-[13px] text-[#64748b]">2025 Comprehensive NCLEX-RN</p></div>
+          <div><h2 className="text-[14px] leading-5 font-bold">Offline Clinical Bundle</h2><p className="text-[12px] leading-[17px] text-[#64748b]">2025 Comprehensive NCLEX-RN</p></div>
         </div>
-        <p className="mt-4 text-[12.5px] leading-5 text-[#475569]">Download consolidated PDF notes covering pharmacology, ECG telemetry algorithms, and electrolyte imbalances.</p>
-        <p className="mt-4 h-[42px] px-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] flex items-center justify-between gap-2 text-[12.5px] font-medium"><span className="truncate">Pocket_Reference_v4.pdf</span><span className="text-[11.5px] text-[#64748b] whitespace-nowrap">85 MB</span></p>
-        <button type="button" onClick={() => onOpen('Pocket_Reference_v4.pdf')} className="mt-4 w-full h-9 rounded-xl bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer">Open PDF <ExternalLink className="w-3.5 h-3.5" /></button>
+        <p className="mt-3 text-[12px] leading-[18px] text-[#475569]">Download consolidated PDF notes covering pharmacology, ECG telemetry algorithms, and electrolyte imbalances.</p>
+        <p className="mt-3 h-9 px-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] flex items-center justify-between gap-2 text-[12px] font-medium"><span className="truncate">Pocket_Reference_v4.pdf</span><span className="text-[11px] text-[#64748b] whitespace-nowrap">85 MB</span></p>
+        <button type="button" onClick={() => onOpen('Pocket_Reference_v4.pdf')} className="mt-2.5 w-full h-9 rounded-xl bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer">Open PDF <ExternalLink className="w-3.5 h-3.5" /></button>
       </aside>
     </div>
   );
@@ -103,18 +107,18 @@ export default function StudyGuidesPage({ nav }) {
 
   return (
     <StudentPageShell activeNav="Learn" nav={nav} notice={notice}>
-      <main className={`${CONTAINER} pt-6 md:pt-8`}>
-        <h1 className="text-[30px] md:text-[36px] leading-[1.35] font-bold tracking-[-0.02em]">Study guides</h1>
-        <p className="mt-2 text-[15px] md:text-[16px] leading-6 text-[#45464d]">Browse nursing categories, jump back into recently opened guides, and keep saved PDFs close at hand.</p>
+      <main className={`${CONTAINER} ${WORD_GAP} pt-4`}>
+        <h1 className="text-[22px] leading-7 md:text-[24px] md:leading-8 font-bold tracking-[-0.02em]">Study guides</h1>
+        <p className="mt-0.5 text-[13px] md:text-[14px] leading-5 text-pretty text-[#45464d]">Browse nursing categories, jump back into recently opened guides, and keep saved PDFs close at hand.</p>
 
-        <div className="pb-4 border-b border-[#dfe7f0]">
-          <div role="tablist" aria-label="Study guide views" className="mt-5 w-full sm:w-max flex p-1.5 gap-0.5 sm:gap-1 rounded-2xl bg-[#e9eef6]">
+        <div className="pb-3 border-b border-[#dfe7f0]">
+          <div role="tablist" aria-label="Study guide views" className="mt-3 w-full sm:w-max flex p-1 gap-0.5 sm:gap-1 rounded-2xl bg-[#e9eef6]">
             {TABS.map(({ id, label, count }) => {
               const isActive = tab === id;
               return (
-                <button key={id} type="button" role="tab" aria-selected={isActive} onClick={() => setTab(id)} className={`flex-1 sm:flex-none min-h-10 px-1.5 sm:px-5 rounded-xl text-[12.5px] sm:text-[14px] leading-4 font-medium flex items-center justify-center gap-1 sm:gap-2 cursor-pointer ${isActive ? 'bg-[#2563eb] text-white shadow-sm' : 'text-[#475569] hover:bg-white/60'}`}>
+                <button key={id} type="button" role="tab" aria-selected={isActive} onClick={() => setTab(id)} className={`flex-1 sm:flex-none min-h-8 px-1.5 sm:px-4 rounded-xl text-[12px] sm:text-[13px] leading-4 font-medium flex items-center justify-center gap-1 sm:gap-2 cursor-pointer ${isActive ? 'bg-[#2563eb] text-white shadow-sm' : 'text-[#475569] hover:bg-white/60'}`}>
                   {label}
-                  {count && <span className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] leading-4 ${isActive ? 'bg-white/25' : 'bg-[#d4dde8]'}`}>{count}</span>}
+                  {count && <span className={`px-1.5 sm:px-2 rounded-full text-[10px] leading-4 ${isActive ? 'bg-white/25' : 'bg-[#d4dde8]'}`}>{count}</span>}
                 </button>
               );
             })}
@@ -122,35 +126,35 @@ export default function StudyGuidesPage({ nav }) {
         </div>
 
         {tab === 'categories' && (
-          <div className="mt-5 grid lg:grid-cols-[minmax(0,2.09fr)_minmax(0,1fr)] gap-8 items-start">
+          <div className="mt-4 grid lg:grid-cols-[minmax(0,2.09fr)_minmax(0,1fr)] gap-5 items-start">
             <section className="min-w-0">
-              <h2 className="flex flex-wrap items-center gap-3 text-[24px] md:text-[28px] leading-9 font-bold tracking-[-0.02em]">Browse categories <span className="px-2.5 py-0.5 rounded-full bg-[#dfeaff] text-[#0058be] text-[11px] leading-4 font-bold tracking-normal">4 Specialties</span></h2>
-              <div className="mt-6 grid sm:grid-cols-2 gap-5">
+              <h2 className={`flex flex-wrap items-center gap-2 ${SECTION_TITLE}`}>Browse categories <span className="px-2.5 py-0.5 rounded-full bg-[#dfeaff] text-[#0058be] text-[11px] leading-4 font-bold tracking-normal">4 Specialties</span></h2>
+              <div className="mt-3 grid sm:grid-cols-2 gap-3">
                 {CATEGORIES.map(([Icon, name, count, topics]) => (
-                  <article key={name} className={`${CARD} p-6 min-h-[146px] flex flex-col justify-between gap-5`}>
-                    <div className="flex items-center gap-4">
-                      <Icon className="w-6 h-6 shrink-0" />
-                      <div className="flex-1 min-w-0"><h3 className="text-[17px] leading-6 font-semibold">{name}</h3><p className="text-[14px] leading-5 text-[#45464d]">{count} PDF guides</p></div>
-                      <button type="button" aria-label={`Open ${name} guides`} onClick={() => showNotice(`${name} guides aren’t available yet.`)} className="w-9 h-9 rounded-full bg-[#eff4ff] hover:bg-[#dfeaff] flex items-center justify-center shrink-0 cursor-pointer"><ArrowRight className="w-[18px] h-[18px]" /></button>
+                  <article key={name} className={`${CARD} p-4 flex flex-col justify-between gap-3`}>
+                    <div className="flex items-center gap-3">
+                      <Icon className="w-5 h-5 shrink-0" />
+                      <div className="flex-1 min-w-0"><h3 className="text-[14px] leading-5 font-semibold">{name}</h3><p className="text-[12px] leading-[17px] text-[#45464d]">{count} PDF guides</p></div>
+                      <button type="button" aria-label={`Open ${name} guides`} onClick={() => showNotice(`${name} guides aren’t available yet.`)} className="w-8 h-8 rounded-full bg-[#eff4ff] hover:bg-[#dfeaff] flex items-center justify-center shrink-0 cursor-pointer"><ArrowRight className="w-4 h-4" /></button>
                     </div>
-                    <ul className="flex flex-wrap gap-1.5">{topics.map((t) => <li key={t} className="px-2.5 rounded-full bg-[#e5eeff] text-[11.5px] leading-[25px] text-[#334155] whitespace-nowrap">{t}</li>)}</ul>
+                    <ul className="flex flex-wrap gap-1.5">{topics.map((t) => <li key={t} className="px-2.5 rounded-full bg-[#e5eeff] text-[11px] leading-[22px] text-[#334155] whitespace-nowrap">{t}</li>)}</ul>
                   </article>
                 ))}
               </div>
             </section>
 
-            <aside className={`${CARD} p-5 md:p-6`}>
+            <aside className={`${CARD} p-4`}>
               <div className="flex items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-[17px] leading-6 font-semibold"><Clock className="w-5 h-5 text-[#0058be]" /> Recently opened</h2>
+                <h2 className="flex items-center gap-1.5 text-[14px] leading-5 font-bold"><Clock className="w-4 h-4 text-[#0058be]" /> Recently opened</h2>
                 <button type="button" onClick={() => setTab('recent')} className="text-[12px] font-semibold text-[#0058be] cursor-pointer">View all</button>
               </div>
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-3 space-y-2">
                 {RECENT_SUMMARY.map(([title, category, pages]) => (
                   <li key={title}>
-                    <button type="button" onClick={() => openGuide(title)} className="w-full min-h-[84px] p-3.5 pr-5 rounded-[42px] bg-[#eff4ff] hover:bg-[#e2ebff] flex items-center gap-3 text-left cursor-pointer">
-                      <span className="w-[52px] h-[56px] rounded-3xl bg-white flex items-center justify-center shrink-0"><PdfThumb small /></span>
-                      <span className="flex-1 min-w-0"><span className="block text-[14px] leading-5 font-semibold">{title}</span><span className="block mt-0.5 text-[11.5px] leading-4 font-medium text-[#45464d]">{category} &nbsp;•&nbsp; {pages} Pages</span></span>
-                      <ExternalLink className="w-4 h-4 self-start mt-2 shrink-0" />
+                    <button type="button" onClick={() => openGuide(title)} className="w-full min-h-[60px] p-2 pr-4 rounded-[30px] bg-[#eff4ff] hover:bg-[#e2ebff] flex items-center gap-3 text-left cursor-pointer">
+                      <span className="w-11 h-11 rounded-full bg-white flex items-center justify-center shrink-0"><PdfThumb small /></span>
+                      <span className="flex-1 min-w-0"><span className="block text-[13px] leading-[18px] font-semibold">{title}</span><span className="block mt-0.5 text-[11px] leading-4 font-medium text-[#45464d]">{category} &nbsp;•&nbsp; {pages} Pages</span></span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                     </button>
                   </li>
                 ))}

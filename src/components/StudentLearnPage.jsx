@@ -30,6 +30,7 @@ export default function StudentLearnPage({
   onNavigateProfile,
   onSeeAllCourses,
   onEnroll,
+  onOpenFundamentals,
 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTopicFilter, setActiveTopicFilter] = useState('All');
@@ -369,7 +370,7 @@ export default function StudentLearnPage({
               return (
                 <div
                   key={topic.id}
-                  onClick={onSeeAllCourses}
+                  onClick={topic.id === 'fundamentals' ? onOpenFundamentals : onSeeAllCourses}
                   className="rounded-2xl bg-white border border-[#e6eef8] p-4 space-y-3 hover:border-[#006ee6]/40 cursor-pointer transition shadow-2xs"
                 >
                   <div className="w-9 h-9 rounded-xl bg-[#eef6ff] text-[#006ee6] flex items-center justify-center">

@@ -5,6 +5,7 @@
  * Easily swappable with real backend/API endpoints (e.g. POST /api/auth/login).
  */
 const USERS_STORAGE_KEY = 'canopedia_registered_users';
+const ENROLLED_STORAGE_KEY = 'canopedia_enrolled_students';
 
 const getRegisteredUsers = () => {
   try {
@@ -26,6 +27,19 @@ const saveRegisteredUserRecord = (userRecord) => {
     // Ignore localStorage quota/privacy errors in demo mode
   }
 };
+
+// Accounts that have bought a course in this browser. Visitors who never signed in share 'guest'.
+const getEnrolledStudents = () => {
+  try {
+    const list = JSON.parse(localStorage.getItem(ENROLLED_STORAGE_KEY));
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+};
+
+const currentStudentId = () =>
+  demoAuthService.getCurrentUser()?.email?.trim().toLowerCase() || 'guest';
 
 export const demoAuthService = {
   login: async (email, password) => {
@@ -87,6 +101,17 @@ export const demoAuthService = {
     localStorage.setItem('canopedia_demo_user', JSON.stringify(newUser));
     localStorage.setItem('canopedia_selected_program', selectedProgram);
     return newUser;
+  },
+
+  isEnrolled: () => getEnrolledStudents().includes(currentStudentId()),
+
+  markEnrolled: () => {
+    try {
+      const students = new Set([...getEnrolledStudents(), currentStudentId()]);
+      localStorage.setItem(ENROLLED_STORAGE_KEY, JSON.stringify([...students]));
+    } catch {
+      // Ignore localStorage quota/privacy errors in demo mode
+    }
   },
 
   logout: () => {
