@@ -23,6 +23,7 @@ import AssessmentQuestionsPage from './components/AssessmentQuestionsPage';
 import AssessmentResultsPage from './components/AssessmentResultsPage';
 import AssessmentReviewDashboardPage from './components/AssessmentReviewDashboardPage';
 import DedicatedReviewAnswersPage from './components/DedicatedReviewAnswersPage';
+import TutorBoard from './tutor/TutorBoard';
 import { demoAuthService } from './services/authService';
 import { getLatestAssessmentResult } from './services/assessmentService';
 
@@ -45,6 +46,11 @@ export default function App() {
     const rawHash = window.location.hash.split('?')[0].replace(/^#\/?/, '').trim().toLowerCase();
     const rawPath = window.location.pathname.split('?')[0].replace(/^\/+|\/+$/g, '').trim().toLowerCase();
     const cleanRoute = (rawHash || rawPath).replace(/\/+$/, '');
+
+    // Tutor Board (separate UI section): #/tutor and #/tutor/<page>
+    if (cleanRoute === 'tutor' || cleanRoute.startsWith('tutor/')) {
+      return 'tutor';
+    }
 
     // Direct match or normalize aliases
     if (
@@ -296,6 +302,9 @@ export default function App() {
 
   return (
     <main>
+      {/* Tutor Board (UI only, mock data) */}
+      {currentRoute === 'tutor' && <TutorBoard onSignOut={() => navigateTo('login')} />}
+
       {/* 1. Welcome Page */}
       {currentRoute === 'welcome' && (
         <WelcomePage
